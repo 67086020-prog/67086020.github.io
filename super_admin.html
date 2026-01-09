@@ -1,0 +1,483 @@
+    <!DOCTYPE html>
+    <html lang="th">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Super Admin | KCLAB</title>
+        <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+            :root { --primary: #E35205; --bg-body: #f4f7fe; --text-main: #2b3674; }
+            body { font-family: 'Kanit', sans-serif; background: var(--bg-body); margin: 0; padding: 0; display: flex; height: 100vh; color: var(--text-main); font-size: 16px; line-height: 1.45; }
+            
+            .sidebar { width: 280px; background: white; padding: 30px 20px; display: flex; flex-direction: column; border-right: 1px solid #f0f0f0; }
+            .logo-text { font-size: 1.9rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+            
+            .nav-item { padding: 12px 20px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; color: #707eae; font-weight: 500; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
+            .nav-item:hover { background: #fff5f5; color: var(--primary); }
+            .nav-item.active { background: var(--primary); color: white; }
+
+            .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+            .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+            h2 { font-size: 1.6rem; margin: 0; }
+            .section { display: none; animation: fadeIn 0.3s; }
+            .section.active { display: block; }
+            @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+            /* Cards & Tables */
+            .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-bottom: 20px; }
+            .org-card { border: 1px solid #eee; margin-bottom: 15px; padding: 20px; border-radius: 12px; background: white; }
+            .org-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+            .dept-tag { display: inline-block; background: #fff5f5; padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; margin-right: 5px; margin-bottom: 5px; color: var(--primary); border: 1px solid #ffc9c9; }
+            .dept-tag i { cursor: pointer; margin-left: 8px; opacity: 0.6; }
+            .dept-tag i:hover { opacity: 1; }
+
+            .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Kanit'; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+            .btn-add { background: var(--primary); color: white; }
+            .btn-export { background: #27ae60; color: white; }
+            .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+            .table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+            .table th { text-align: left; padding: 12px; background: #f9f9f9; color: #777; font-weight: 500; }
+            .table td { padding: 12px; border-bottom: 1px solid #eee; }
+            .table-container { overflow-x: auto; border: 1px solid #eee; border-radius: 8px; }
+
+            /* Summary cards for executives */
+            .summary-grid { display:flex; gap:14px; margin-bottom:18px; }
+            .summary-card { flex:1; background: linear-gradient(180deg,#fff,#f7f7f7); padding:16px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.04); display:flex; flex-direction:column; }
+            .summary-card .value { font-size:1.6rem; font-weight:800; color:var(--primary); }
+            .summary-card .label { font-size:0.95rem; color:#666; margin-top:6px; }
+
+            /* Modal */
+            .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+            .modal-card { background: white; padding: 30px; border-radius: 15px; width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+            .form-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; box-sizing: border-box; font-family: 'Kanit'; }
+            
+            .notif-btn { position: relative; cursor: pointer; margin-right: 20px; font-size: 1.2rem; color: #a3aed0; }
+            .notif-badge { position: absolute; top: -5px; right: -5px; background: #e74c3c; color: white; font-size: 0.6rem; padding: 2px 5px; border-radius: 10px; display: none; }
+            .notif-dropdown { position: absolute; top: 40px; right: 0; width: 300px; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 10px; display: none; z-index: 100; max-height: 300px; overflow-y: auto; }
+
+            /* --- RESPONSIVE --- */
+            @media (max-width: 992px) {
+                body { flex-direction: column; height: auto; overflow-y: auto; }
+                .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid #f0f0f0; padding: 20px; }
+                .main-content { padding: 20px; overflow: visible; }
+                .summary-grid { flex-direction: column; }
+                .header { flex-direction: column; align-items: flex-start; gap: 15px; }
+                .header button { width: 100%; margin-top: 10px; }
+                .table-container { overflow-x: auto; }
+                .table { min-width: 600px; }
+                .modal-card { width: 95%; }
+            }
+        </style>
+    </head>
+    <body>
+
+        <aside class="sidebar">
+            <div class="logo-text"><i class="fa-solid fa-crown"></i> SUPER ADMIN</div>
+            <div class="nav-item active" onclick="showSection('org')"><i class="fa-solid fa-sitemap"></i> จัดการโครงสร้าง (Org)</div>
+            <div class="nav-item" onclick="showSection('reports')"><i class="fa-solid fa-chart-pie"></i> รายงานและส่งออก</div>
+            <div class="nav-item" onclick="window.location.href='scientist_admin.html'" style="margin-top:auto; color: var(--primary); background:#fff5f5;"><i class="fa-solid fa-arrow-right"></i> ไปหน้า Scientist</div>
+        </aside>
+
+        <main class="main-content">
+            <div id="org" class="section active">
+                <div class="header">
+                    <h2>จัดการโครงสร้างคณะและศูนย์</h2>
+                    <button class="btn btn-add" onclick="document.getElementById('addFacModal').style.display='flex'">+ เพิ่มคณะใหม่</button>
+                </div>
+                <!-- Executive summary row -->
+                <div id="summaryRow" class="summary-grid">
+                    <div class="summary-card">
+                        <div class="value" id="sumFac">0</div>
+                        <div class="label">จำนวนคณะ</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="value" id="sumDepts">0</div>
+                        <div class="label">จำนวนศูนย์ / ภาควิชา</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="value" id="sumTools">0</div>
+                        <div class="label">จำนวนเครื่องมือ</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="value" id="sumBookings">0</div>
+                        <div class="label">จำนวนการจอง (รวม)</div>
+                    </div>
+                </div>
+                <div id="orgContainer"></div>
+            </div>
+
+            <div id="reports" class="section">
+                <div class="header">
+                    <h2>รายงานและสถิติ (Reports)</h2>
+                </div>
+                <div class="card">
+                    <h3>สรุปการใช้งานรายเครื่อง</h3>
+                    <div style="display:flex; gap:12px; align-items:center; margin-top:10px; margin-bottom:10px;">
+                        <select id="filterFacultyUsage" class="form-control" style="width:260px;"></select>
+                        <select id="filterCenterUsage" class="form-control" style="width:320px;"></select>
+                        <button class="btn btn-secondary btn-sm" onclick="renderReports()">รีเฟรช</button>
+                        <button class="btn btn-export btn-sm" onclick="exportData()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                    </div>
+                    <table class="table">
+                        <thead><tr><th>คณะ</th><th>ศูนย์/ภาควิชา</th><th>เครื่องมือ</th><th>จำนวนครั้ง</th><th>เวลารวม (ชม.)</th></tr></thead>
+                        <tbody id="reportTable"></tbody>
+                    </table>
+                </div>
+
+                <!-- Tool finance: filters + list (pull price/cost from Lab service) -->
+                <div class="card" style="margin-top:18px;">
+                    <h3>รายได้ / ต้นทุน ตามเครื่อง (ดึงจาก Service)</h3>
+                    <div style="display:flex; gap:12px; align-items:center; margin-top:10px; margin-bottom:10px;">
+                        <select id="filterFaculty" class="form-control" style="width:260px;"></select>
+                        <select id="filterCenter" class="form-control" style="width:320px;"></select>
+                        <button class="btn btn-secondary btn-sm" onclick="renderToolFinance()">รีเฟรช</button>
+                        <button class="btn btn-export btn-sm" onclick="exportToolFinance()">Export CSV</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead><tr><th>เครื่องมือ</th><th>ศูนย์</th><th>จำนวนรายการบริการเชื่อม</th><th>เวลาภายใน (ชม.)</th><th>เวลาภายนอก (ชม.)</th><th>เวลาการสอน (ชม.)</th><th>อัตราส่วนเวลา %</th><th>ราคาเครื่องมือ (฿)</th><th>ค่าบำรุงต่อปี (฿)</th><th>รวมรายได้ (฿)</th><th>รวมต้นทุน (฿)</th></tr></thead>
+                            <tbody id="toolFinanceTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="modal-overlay" id="addFacModal">
+            <div class="modal-card">
+                <h3>เพิ่มคณะ / หน่วยงานหลัก</h3>
+                <input type="text" id="newFacName" class="form-control" placeholder="ชื่อคณะ...">
+                <button class="btn btn-add" style="width:100%; justify-content:center;" onclick="addFaculty()">บันทึก</button>
+                <button class="btn" style="width:100%; justify-content:center; background:#eee; margin-top:10px;" onclick="closeModal('addFacModal')">ยกเลิก</button>
+            </div>
+        </div>
+
+        <script>
+            // --- ข้อมูลเริ่มต้น (Init Data) ---
+            const defaultOrg = [
+                { name: "วิศวกรรมศาสตร์", depts: ["วิศวกรรมคอมพิวเตอร์", "วิศวกรรมไฟฟ้า", "วิศวกรรมเครื่องกล", "วิศวกรรมเคมี"] },
+                { name: "วิทยาศาสตร์", depts: ["เคมี", "ฟิสิกส์", "ชีววิทยา", "คณิตศาสตร์"] },
+                { name: "KCLAB (ส่วนกลาง)", depts: ["SEM Lab", "Chromatography Lab"] }
+            ];
+            let orgStructure = JSON.parse(localStorage.getItem('kclab_org')) || defaultOrg;
+            let tools = JSON.parse(localStorage.getItem('kclab_tools')) || [];
+            let bookings = JSON.parse(localStorage.getItem('kclab_bookings')) || [];
+            
+            document.addEventListener('DOMContentLoaded', () => { renderOrg(); renderReports(); initToolFinanceFilters(); renderToolFinance(); renderNotifications(); });
+
+            function saveAll() {
+                localStorage.setItem('kclab_org', JSON.stringify(orgStructure));
+            }
+
+            function showSection(id) {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+                if(id === 'org') renderOrg();
+                if(id === 'reports') renderReports();
+            }
+
+            function renderOrg() {
+                const container = document.getElementById('orgContainer');
+                container.innerHTML = '';
+                orgStructure.forEach((org, idx) => {
+                    let deptsHtml = '';
+                    org.depts.forEach((d, dIdx) => {
+                        deptsHtml += `<span class="dept-tag">${d} <i class="fa-solid fa-times" onclick="delDept(${idx}, ${dIdx})"></i></span>`;
+                    });
+                    container.innerHTML += `
+                        <div class="org-card">
+                            <div class="org-header">
+                                <h3 style="margin:0;">${org.name}</h3>
+                                <div>
+                                    <button class="btn btn-sm btn-add" style="display:inline-flex; background:#2980b9;" onclick="addDeptPrompt(${idx})">+ เพิ่มศูนย์ย่อย</button>
+                                    <button class="btn btn-sm btn-add" style="display:inline-flex; background:#e74c3c;" onclick="delFaculty(${idx})">ลบ</button>
+                                </div>
+                            </div>
+                            <div>${deptsHtml || '<span style="color:#aaa;">ยังไม่มีศูนย์ย่อย</span>'}</div>
+                        </div>`;
+                });
+                // update summary after org render
+                renderSummary();
+            }
+
+            function addFaculty() {
+                const name = document.getElementById('newFacName').value;
+                if(name) { orgStructure.push({ name: name, depts: [] }); saveAll(); renderOrg(); closeModal('addFacModal'); }
+            }
+            function delFaculty(idx) { if(confirm('ลบคณะนี้?')) { orgStructure.splice(idx, 1); saveAll(); renderOrg(); } }
+            function addDeptPrompt(idx) {
+                const d = prompt("ชื่อศูนย์ย่อย / ภาควิชา:");
+                if(d) { orgStructure[idx].depts.push(d); saveAll(); renderOrg(); }
+            }
+            function delDept(oIdx, dIdx) { if(confirm('ลบศูนย์ย่อยนี้?')) { orgStructure[oIdx].depts.splice(dIdx, 1); saveAll(); renderOrg(); } }
+            function closeModal(id) { document.getElementById(id).style.display='none'; }
+
+            function renderReports() {
+                const fac = document.getElementById('filterFacultyUsage') ? document.getElementById('filterFacultyUsage').value : '';
+                const center = document.getElementById('filterCenterUsage') ? document.getElementById('filterCenterUsage').value : '';
+                const tbody = document.getElementById('reportTable');
+                tbody.innerHTML = '';
+                
+                // If no filter selected, show empty table
+                if(!fac && !center) {
+                    return;
+                }
+                
+                const filtered = tools.filter(t => {
+                    const tCenter = t.center || t.dept || t.department || '';
+                    const tFaculty = t.faculty || '';
+                    if(fac && tFaculty && tFaculty !== fac) return false;
+                    if(center && tCenter && tCenter !== center) return false;
+                    if(fac && !tFaculty) return true;
+                    return true;
+                });
+                filtered.forEach(t => {
+                    const count = bookings.filter(b => b.toolName === t.name).length;
+                    const hours = bookings.filter(b => b.toolName === t.name).reduce((acc, curr) => acc + 3, 0); 
+                    tbody.innerHTML += `<tr><td>${t.faculty}</td><td>${t.dept||'-'}</td><td>${t.name}</td><td>${count}</td><td>${hours}</td></tr>`;
+                });
+                if(filtered.length === 0) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#999; padding:18px;">ไม่พบเครื่องมือ</td></tr>';
+                renderSummary();
+            }
+
+            function renderSummary() {
+                const facCount = orgStructure.length;
+                const deptCount = orgStructure.reduce((sum, o) => sum + (o.depts ? o.depts.length : 0), 0);
+                const toolCount = Array.isArray(tools) ? tools.length : 0;
+                const bookingCount = Array.isArray(bookings) ? bookings.length : 0;
+
+                const elFac = document.getElementById('sumFac');
+                const elDepts = document.getElementById('sumDepts');
+                const elTools = document.getElementById('sumTools');
+                const elBookings = document.getElementById('sumBookings');
+
+                if(elFac) elFac.innerText = facCount;
+                if(elDepts) elDepts.innerText = deptCount;
+                if(elTools) elTools.innerText = toolCount;
+                if(elBookings) elBookings.innerText = bookingCount;
+            }
+
+            function exportData() {
+                let csv = "Faculty,Center,Tool Name,Model,Booking Count,Total Hours\n";
+                tools.forEach(t => {
+                    const count = bookings.filter(b => b.toolName === t.name).length;
+                    const hours = count * 3;
+                    csv += `${t.faculty},${t.dept||'-'},${t.name},${t.model},${count},${hours}\n`;
+                });
+                const link = document.createElement("a");
+                link.href = 'data:text/csv;charset=utf-8,' + encodeURI(csv);
+                link.download = "kclab_export_data.csv";
+                link.click();
+            }
+
+            // --- การเงินเครื่องมือ: ตัวกรองและคำนวณจาก Service (Tool Finance) ---
+            function parseOrgForFilters() {
+                const raw = JSON.parse(localStorage.getItem('kclab_org') || '[]');
+                const list = [];
+                raw.forEach(i => {
+                    if(i && i.name && Array.isArray(i.depts)) list.push({ faculty: i.name, centers: i.depts });
+                    else if(i && i.faculty && Array.isArray(i.centers)) list.push({ faculty: i.faculty, centers: i.centers });
+                });
+                return list;
+            }
+
+            function initToolFinanceFilters() {
+                const facSel = document.getElementById('filterFaculty');
+                const cenSel = document.getElementById('filterCenter');
+                const facSelUsage = document.getElementById('filterFacultyUsage');
+                const cenSelUsage = document.getElementById('filterCenterUsage');
+                const org = parseOrgForFilters();
+                
+                // Initialize both filter sets
+                const facHtml = '<option value="">-- ทุกคณะ --</option>' + org.map(o => `<option value="${o.faculty}">${o.faculty}</option>`).join('');
+                if(facSel) facSel.innerHTML = facHtml;
+                if(facSelUsage) facSelUsage.innerHTML = facHtml;
+                
+                const setupFilters = (facEl, cenEl, callback) => {
+                    if(!facEl || !cenEl) return;
+                    facEl.onchange = () => {
+                        const sel = facEl.value;
+                        let centers = [];
+                        if(sel) { const f = org.find(x=>x.faculty===sel); centers = f?f.centers:[]; }
+                        else { centers = Array.from(new Set(org.flatMap(o=>o.centers))); }
+                        cenEl.innerHTML = '<option value="">-- ทุกศูนย์ --</option>' + centers.map(c=>`<option value="${c}">${c}</option>`).join('');
+                        callback();
+                    };
+                    facEl.dispatchEvent(new Event('change'));
+                    cenEl.onchange = callback;
+                };
+                
+                setupFilters(facSel, cenSel, () => renderToolFinance());
+                setupFilters(facSelUsage, cenSelUsage, () => renderReports());
+            }
+
+            function formatMoney(n){ return (parseFloat(n)||0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+            function renderToolFinance() {
+                const tbody = document.getElementById('toolFinanceTable');
+                if(!tbody) return;
+                const fac = document.getElementById('filterFaculty') ? document.getElementById('filterFaculty').value : '';
+                const center = document.getElementById('filterCenter') ? document.getElementById('filterCenter').value : '';
+                
+                // If no filter selected, show empty table
+                if(!fac && !center) {
+                    tbody.innerHTML = '';
+                    return;
+                }
+                
+                const _tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                const services = JSON.parse(localStorage.getItem('kclab_services') || '[]');
+                const _bookings = JSON.parse(localStorage.getItem('kclab_bookings') || '[]');
+                
+                const filtered = _tools.filter(t => {
+                    const tCenter = t.center || t.dept || t.department || '';
+                    const tFaculty = t.faculty || '';
+                    if(fac && tFaculty && tFaculty !== fac) return false;
+                    if(center && tCenter && tCenter !== center) return false;
+                    if(fac && !tFaculty) return true;
+                    return true;
+                });
+
+                // Helper: parse time string "HH:MM - HH:MM" to hours
+                const toHours = (timeStr) => {
+                    if (!timeStr || timeStr.indexOf('-') === -1) return 0;
+                    const parts = timeStr.split('-').map(s => s.trim());
+                    const [s, e] = parts;
+                    const toMin = t => { const p=t.split(':'); return parseInt(p[0])*60 + parseInt(p[1]); };
+                    try { return Math.max(0, (toMin(e) - toMin(s))/60); } catch(err) { return 0; }
+                };
+
+                tbody.innerHTML = '';
+                filtered.forEach(t => {
+                    const linked = services.filter(s => s.linkedTool && parseInt(s.linkedTool) === parseInt(t.id));
+                    const svcCount = linked.length;
+                    const totalRevenue = linked.reduce((acc,s)=> acc + (parseFloat(s.price)||0), 0);
+                    const totalCost = linked.reduce((acc,s)=> acc + (parseFloat(s.cost)||0), 0);
+                    
+                    // Calculate time by usage type
+                    const toolBookings = _bookings.filter(b => b.toolName === t.name && b.status !== 'rejected');
+                    let timeInternal = 0, timeExternal = 0, timeTeaching = 0;
+                    
+                    toolBookings.forEach(b => {
+                        const hrs = toHours(b.time);
+                        const isExternal = (b.usage && b.usage.toString().toLowerCase().indexOf('บริการ') !== -1) || (b.jobId && b.jobId.trim().length > 0);
+                        const isTeaching = b.usage && (b.usage.toLowerCase().indexOf('สอน') !== -1 || b.usage.toLowerCase().indexOf('education') !== -1);
+                        
+                        if (isTeaching) timeTeaching += hrs;
+                        else if (isExternal) timeExternal += hrs;
+                        else timeInternal += hrs;
+                    });
+                    
+                    // Calculate ratio as percentage: (in / (in+out)) * 100
+                    const totalTime = timeInternal + timeExternal;
+                    const ratioPercent = totalTime > 0 ? ((timeInternal / totalTime) * 100).toFixed(1) : '0';
+                    
+                    const equipmentPrice = parseFloat(t.equipmentPrice) || 0;
+                    const maintenanceCost = parseFloat(t.maintenanceCostPerYear) || 0;
+                    
+                    const centerLabel = t.center || t.dept || t.department || '-';
+                    tbody.innerHTML += `<tr><td>${t.name}</td><td>${centerLabel}</td><td>${svcCount}</td><td style="text-align:right;">${timeInternal.toFixed(2)}</td><td style="text-align:right;">${timeExternal.toFixed(2)}</td><td style="text-align:right;">${timeTeaching.toFixed(2)}</td><td style="text-align:center;">${ratioPercent}%</td><td style="text-align:right;">${formatMoney(equipmentPrice)}</td><td style="text-align:right;">${formatMoney(maintenanceCost)}</td><td style="text-align:right;">${formatMoney(totalRevenue)}</td><td style="text-align:right;">${formatMoney(totalCost)}</td></tr>`;
+                });
+
+                if(filtered.length === 0) tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#999; padding:18px;">ไม่พบเครื่องมือ</td></tr>';
+            }
+
+            function exportToolFinance(){
+                const rows = [['Tool','Center','ServiceCount','TimeInternal','TimeExternal','TimeTeaching','TimeRatio%','EquipmentPrice','MaintenanceCost','Revenue','Cost']];
+                const _tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                const services = JSON.parse(localStorage.getItem('kclab_services') || '[]');
+                const _bookings = JSON.parse(localStorage.getItem('kclab_bookings') || '[]');
+                const fac = document.getElementById('filterFaculty') ? document.getElementById('filterFaculty').value : '';
+                const center = document.getElementById('filterCenter') ? document.getElementById('filterCenter').value : '';
+                
+                // Helper: parse time string "HH:MM - HH:MM" to hours
+                const toHours = (timeStr) => {
+                    if (!timeStr || timeStr.indexOf('-') === -1) return 0;
+                    const parts = timeStr.split('-').map(s => s.trim());
+                    const [s, e] = parts;
+                    const toMin = t => { const p=t.split(':'); return parseInt(p[0])*60 + parseInt(p[1]); };
+                    try { return Math.max(0, (toMin(e) - toMin(s))/60); } catch(err) { return 0; }
+                };
+                
+                _tools.filter(t=>{
+                    if(fac && t.faculty && t.faculty !== fac) return false;
+                    if(center && (t.center||t.dept||t.department) && (t.center||t.dept||t.department) !== center) return false;
+                    return true;
+                }).forEach(t=>{
+                    const linked = services.filter(s => s.linkedTool && parseInt(s.linkedTool) === parseInt(t.id));
+                    const totalRevenue = linked.reduce((acc,s)=> acc + (parseFloat(s.price)||0), 0);
+                    const totalCost = linked.reduce((acc,s)=> acc + (parseFloat(s.cost)||0), 0);
+                    
+                    // Calculate time by usage type
+                    const toolBookings = _bookings.filter(b => b.toolName === t.name && b.status !== 'rejected');
+                    let timeInternal = 0, timeExternal = 0, timeTeaching = 0;
+                    
+                    toolBookings.forEach(b => {
+                        const hrs = toHours(b.time);
+                        const isExternal = (b.usage && b.usage.toString().toLowerCase().indexOf('บริการ') !== -1) || (b.jobId && b.jobId.trim().length > 0);
+                        const isTeaching = b.usage && (b.usage.toLowerCase().indexOf('สอน') !== -1 || b.usage.toLowerCase().indexOf('education') !== -1);
+                        
+                        if (isTeaching) timeTeaching += hrs;
+                        else if (isExternal) timeExternal += hrs;
+                        else timeInternal += hrs;
+                    });
+                    
+                    const totalTime = timeInternal + timeExternal;
+                    const ratioPercent = totalTime > 0 ? ((timeInternal / totalTime) * 100).toFixed(1) : '0';
+                    const equipmentPrice = parseFloat(t.equipmentPrice) || 0;
+                    const maintenanceCost = parseFloat(t.maintenanceCostPerYear) || 0;
+                    
+                    rows.push([t.name, t.center||t.dept||t.department||'', linked.length, timeInternal.toFixed(2), timeExternal.toFixed(2), timeTeaching.toFixed(2), ratioPercent, equipmentPrice, maintenanceCost, totalRevenue, totalCost]);
+                });
+                let csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+                const link = document.createElement('a');
+                link.href = 'data:text/csv;charset=utf-8,' + encodeURI(csv);
+                link.download = 'tool_finance.csv';
+                link.click();
+            }
+
+            // --- Notification System ---
+            function toggleNotif() {
+                const d = document.getElementById('notifDropdown');
+                d.style.display = d.style.display === 'block' ? 'none' : 'block';
+                if(d.style.display === 'block') markAllRead();
+            }
+
+            function renderNotifications() {
+                const ns = JSON.parse(localStorage.getItem('kclab_notifications') || '[]');
+                const myNs = ns.filter(n => n.role === 'admin');
+                
+                const badge = document.getElementById('notifBadge');
+                const unread = myNs.filter(n => !n.read).length;
+                if(unread > 0) { badge.style.display = 'block'; badge.innerText = unread; } else { badge.style.display = 'none'; }
+
+                const dd = document.getElementById('notifDropdown');
+                if(myNs.length === 0) {
+                    dd.innerHTML = '<div style="padding:10px; text-align:center; color:#aaa;">ไม่มีการแจ้งเตือน</div>';
+                } else {
+                    let html = '<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 10px; border-bottom:1px solid #eee; margin-bottom:5px;"><span style="font-weight:bold; font-size:0.9rem;">การแจ้งเตือน</span><span style="font-size:0.75rem; color:#e74c3c; cursor:pointer;" onclick="clearAllNotifications()">ลบทั้งหมด</span></div>';
+                    html += myNs.slice(0, 10).map(n => `<div style="padding:10px; border-bottom:1px solid #eee; ${n.read?'opacity:0.6':''}"><div style="font-weight:bold; font-size:0.9rem;">${n.title}</div><div style="font-size:0.85rem; color:#555;">${n.message}</div><div style="font-size:0.75rem; color:#aaa; margin-top:3px;">${new Date(n.createdAt).toLocaleTimeString('th-TH')}</div></div>`).join('');
+                    dd.innerHTML = html;
+                }
+            }
+
+            function clearAllNotifications() {
+                let ns = JSON.parse(localStorage.getItem('kclab_notifications') || '[]');
+                ns = ns.filter(n => n.role !== 'admin');
+                localStorage.setItem('kclab_notifications', JSON.stringify(ns));
+                renderNotifications();
+            }
+
+            function markAllRead() {
+                const ns = JSON.parse(localStorage.getItem('kclab_notifications') || '[]');
+                ns.forEach(n => { if(n.role === 'admin') n.read = true; });
+                localStorage.setItem('kclab_notifications', JSON.stringify(ns));
+                renderNotifications();
+            }
+        </script>
+    </body>
+    </html>

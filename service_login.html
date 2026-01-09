@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KCLAB Service Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #E35205;
+            --primary-dark: #c94602;
+            --text: #1f2937;
+            --muted: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --radius: 14px;
+            --shadow-sm: 0 4px 12px rgba(16,24,40,0.06);
+            --shadow-md: 0 10px 30px rgba(16,24,40,0.08);
+        }
+
+        html,body { height:100%; }
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg,#fbfdff,#f1f5f9);
+            color: var(--text);
+        }
+
+        .page-shell { display:flex; align-items:center; justify-content:center; height:100vh; padding:24px; box-sizing:border-box; }
+        .auth-card { width:100%; max-width:420px; background:var(--card-bg); border-radius:10px; padding:22px; box-shadow:0 6px 18px rgba(16,24,40,0.06); border:1px solid rgba(15,23,42,0.04); }
+        .auth-header { font-size:1.25rem; font-weight:700; margin-bottom:8px; color:var(--text); }
+        .auth-sub { color:var(--muted); margin-bottom:18px; }
+        .form-group { margin-bottom:14px; }
+        .form-label { display:block; font-size:0.85rem; margin-bottom:6px; color:var(--muted); }
+        .form-control { width:100%; padding:12px 14px; border:1px solid #e6edf3; border-radius:10px; box-sizing:border-box; font-family:inherit; font-size:0.95rem; background:#fff; transition:box-shadow .18s, border-color .12s; }
+        .form-control:focus { outline:none; border-color:var(--primary); box-shadow:0 6px 18px rgba(227,82,5,0.08); }
+
+        .role-selector { display:flex; gap:8px; margin-bottom:12px; justify-content:flex-start; }
+        .role-btn { padding:6px 10px; border-radius:999px; border:1px solid #eef2f6; background:transparent; color:var(--muted); cursor:pointer; font-weight:600; font-size:0.9rem; }
+        .role-btn.active { background:var(--primary); color:#fff; border-color:transparent; }
+
+        .btn-primary { width:100%; padding:12px 14px; border-radius:10px; background:linear-gradient(90deg,var(--primary),var(--primary-dark)); color:white; border:none; font-weight:700; cursor:pointer; box-shadow:0 8px 24px rgba(227,82,5,0.12); transition:transform .12s, box-shadow .12s; }
+        .btn-primary:hover { transform:translateY(-2px); }
+
+        .switch-link { text-align:center; margin-top:14px; font-size:0.9rem; color:var(--muted); }
+        .switch-link a { color:var(--primary); font-weight:700; }
+
+        @media (max-width: 600px) {
+            .page-shell { padding:12px; }
+            .auth-card { padding:16px; }
+            .role-selector { flex-wrap: wrap; }
+            .role-btn { flex: 1 1 auto; text-align: center; margin-bottom: 5px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <div id="loginSection" class="auth-card">
+            <div class="role-selector">
+                <small>Demo Role:</small>
+                <span class="role-btn active" onclick="setRole('customer', this)">ลูกค้า</span>
+                <span class="role-btn" onclick="setRole('scientist', this)">นักวิทย์</span>
+                <span class="role-btn" onclick="setRole('admin', this)">Admin</span>
+            </div>
+            <div class="auth-header">เข้าสู่ระบบ 👋</div>
+            <form onsubmit="event.preventDefault(); handleLogin();">
+                <div class="form-group">
+                    <label class="form-label">อีเมล</label>
+                    <input type="email" class="form-control" id="login_email" placeholder="email@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">รหัสผ่าน</label>
+                    <input type="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button class="btn-primary">เข้าสู่ระบบ</button>
+            </form>
+            <div class="switch-link" onclick="toggleForm('register')">ยังไม่มีบัญชี? <a>สมัครสมาชิกใหม่</a></div>
+        </div>
+
+        <!-- Registration Modal -->
+        <div class="modal-overlay" id="registerModal" style="display:none;">
+            <div class="modal-card" style="max-width:680px; width:100%; border-radius:12px; padding:18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <div style="font-weight:700; font-size:1.05rem;">สมัครสมาชิกใหม่</div>
+                    <button onclick="closeRegisterModal()" class="btn" style="background:transparent; border:none; font-size:1.2rem; color:var(--muted);">✕</button>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div>
+                        <label class="form-label">ชื่อผู้ประสาน (Contact Person)</label>
+                        <input id="reg_contact_name" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">ชื่อหน่วยงาน / ห้องปฏิบัติการ</label>
+                        <input id="reg_org_name" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">อีเมล (Email)</label>
+                        <input id="reg_email" type="email" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">เบอร์ติดต่อ (Contact Phone)</label>
+                        <input id="reg_phone" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">เลขประจำตัวผู้เสียภาษี (Tax ID)</label>
+                        <input id="reg_tax" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">สาขา (Branch)</label>
+                        <input id="reg_branch" class="form-control">
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                        <label class="form-label">ที่อยู่ (สำหรับออกใบเสร็จ)</label>
+                        <input id="reg_addr" class="form-control" placeholder="เลขที่, อาคาร, ถนน">
+                    </div>
+                    <div>
+                        <label class="form-label">ตำบล / แขวง</label>
+                        <input id="reg_sub" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">อำเภอ / เขต</label>
+                        <input id="reg_dist" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">จังหวัด</label>
+                        <input id="reg_prov" class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">รหัสไปรษณีย์</label>
+                        <input id="reg_zip" class="form-control">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+                    <button class="btn btn-secondary" onclick="closeRegisterModal()">ยกเลิก</button>
+                    <button class="btn btn-primary" onclick="handleRegisterModal()">ลงทะเบียน</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast-container" style="position:fixed; top:18px; right:18px; z-index:9999; display:flex; flex-direction:column; gap:8px;"></div>
+    <script>
+        // Init Database if empty (provide richer sample records compatible with main app)
+        const defaultUsers = [
+            {
+                email: 'somchai@gmail.com',
+                name: 'สมชาย รักดี (ผู้ประสาน)',
+                role: 'customer',
+                phone: '081-111-1111',
+                type: 'lab',
+                contactName: 'คุณสมชาย รักดี',
+                orgName: 'บจก. สมชายพานิช',
+                addresses: [{ id: 1, default: true, taxName: 'บจก. สมชายพานิช', taxId: '0105551234567', branch: 'สำนักงานใหญ่', addrDetail: '123 อาคารสมชาย ถ.สุขุมวิท', subDistrict: 'บางนา', district: 'บางนา', province: 'กรุงเทพมหานคร', zip: '10260' }]
+            },
+            { email: 'sci_jane@kclab.com', name: 'Dr. Jane Scientist', role: 'scientist', phone: '02-123-4567', addresses: [] },
+            { email: 'admin@kclab.com', name: 'Admin Staff', role: 'admin', phone: '-', addresses: [] }
+        ];
+        if(!localStorage.getItem('kclab_users')) {
+            localStorage.setItem('kclab_users', JSON.stringify(defaultUsers));
+        }
+
+        let currentRole = 'customer';
+
+        function setRole(role, el) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            
+            if(role === 'customer') document.getElementById('login_email').value = 'somchai@gmail.com';
+            if(role === 'scientist') document.getElementById('login_email').value = 'sci_jane@kclab.com';
+            if(role === 'admin') document.getElementById('login_email').value = 'admin@kclab.com';
+        }
+
+        function toggleForm(mode) {
+            if(mode === 'register') showRegisterModal();
+            else closeRegisterModal();
+        }
+
+        function showRegisterModal(){ document.getElementById('registerModal').style.display = 'flex'; }
+        function closeRegisterModal(){ document.getElementById('registerModal').style.display = 'none'; }
+
+        function showToast(msg, type='info'){
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.style.background = '#fff'; t.style.padding = '10px 14px'; t.style.borderRadius = '10px'; t.style.boxShadow = '0 6px 18px rgba(16,24,40,0.06)'; t.style.border = '1px solid rgba(15,23,42,0.04)';
+            t.style.minWidth = '200px'; t.style.fontWeight = '600'; t.style.color = '#0f172a';
+            t.innerText = msg;
+            c.appendChild(t);
+            setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
+        }
+
+        function handleRegisterModal(){
+            const email = (document.getElementById('reg_email').value||'').trim();
+            const contactName = (document.getElementById('reg_contact_name').value||'').trim();
+            const orgName = (document.getElementById('reg_org_name').value||'').trim();
+            const phone = (document.getElementById('reg_phone').value||'').trim();
+            const tax = (document.getElementById('reg_tax').value||'-').trim();
+            const branch = (document.getElementById('reg_branch').value||'สำนักงานใหญ่').trim();
+            const addr = (document.getElementById('reg_addr').value||'-').trim();
+            const sub = (document.getElementById('reg_sub').value||'-').trim();
+            const dist = (document.getElementById('reg_dist').value||'-').trim();
+            const prov = (document.getElementById('reg_prov').value||'-').trim();
+            const zip = (document.getElementById('reg_zip').value||'-').trim();
+
+            if(!email || !contactName || !orgName) return showToast('กรุณากรอก ชื่อ, อีเมล และหน่วยงาน', 'error');
+            // basic email duplicate check
+            let users = JSON.parse(localStorage.getItem('kclab_users')) || [];
+            if(users.find(u=>u.email===email)) return showToast('อีเมลนี้มีอยู่แล้วในระบบ', 'error');
+
+            const user = { email, name: contactName, role: 'customer', phone, type: 'lab', contactName, orgName,
+                addresses: [{ id: Date.now(), default: true, taxName: orgName, taxId: tax, branch, addrDetail: addr, subDistrict: sub, district: dist, province: prov, zip }] };
+            users.push(user); localStorage.setItem('kclab_users', JSON.stringify(users));
+            showToast('สมัครสมาชิกสำเร็จ', 'success');
+            // auto-login and redirect
+            localStorage.setItem('kclab_service_role', 'customer');
+            localStorage.setItem('kclab_user_email', email);
+            setTimeout(()=>{ window.location.href = 'service.html'; }, 900);
+        }
+
+        function handleLogin() {
+            localStorage.setItem('kclab_service_role', currentRole);
+            localStorage.setItem('kclab_user_email', document.getElementById('login_email').value);
+            window.location.href = 'service.html';
+        }
+
+        setRole('customer', document.querySelector('.role-btn.active'));
+    </script>
+</body>
+</html>

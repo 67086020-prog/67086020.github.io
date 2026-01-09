@@ -1,0 +1,2211 @@
+    <!DOCTYPE html>
+    <html lang="th">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>KCLAB Service System</title>
+        <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+            :root {
+                --primary: #E35205; /* KMITL Orange */
+                --primary-hover: #c94602;
+                --secondary: #2c3e50;
+                --bg-body: #f8fafc;
+                --bg-card: #ffffff;
+                --text-main: #1f2937;
+                --text-muted: #64748b;
+                --border: #e2e8f0;
+                --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+                --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                --radius: 12px;
+                --sidebar-width: 280px;
+            }
+
+            * { box-sizing: border-box; }
+            body { font-family: 'Prompt', sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+            /* --- ส่วนประกอบ UI (UI COMPONENTS) --- */
+            .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; border: none; outline: none; }
+            .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); } .btn:active { transform: translateY(0); }
+            .btn-primary { background: var(--primary); color: white; } .btn-primary:hover { background: var(--primary-hover); }
+            .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text-main); } .btn-secondary:hover { background: #f1f5f9; border-color: #cbd5e1; }
+            .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-muted); } .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: white; }
+            .btn-success { background: #10b981; color: white; } .btn-danger { background: #ef4444; color: white; }
+            .btn-purple { background: #8b5cf6; color: white; } .btn-info { background: #3b82f6; color: white; } .btn-orange { background: #f97316; color: white; }
+            .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+
+            .form-control { width: 100%; padding: 10px 15px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Prompt'; font-size: 0.95rem; transition: 0.2s; background: #fff; }
+            .form-control:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(227, 82, 5, 0.1); }
+            .form-control:read-only { background: #f8fafc; color: var(--text-muted); cursor: not-allowed; border-color: #e2e8f0; }
+
+            .card { background: var(--bg-card); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 20px; border: 1px solid #f1f5f9; }
+            .card h3 { margin-top: 0; color: var(--secondary); font-weight: 600; display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
+            /* Modern admin tweaks */
+            .card-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+            .card-toolbar { display:flex; gap:8px; align-items:center; }
+            .search-input { width:220px; padding:8px 12px; border-radius:10px; border:1px solid var(--border); }
+            .center-filter { padding:8px 12px; border-radius:10px; border:1px solid var(--border); }
+            .table-container .table { border-radius:12px; overflow:hidden; }
+            .table thead th { background: linear-gradient(180deg,#f8fafc,#ffffff); }
+            .table tr:hover { background: linear-gradient(90deg, rgba(240,248,255,0.6), rgba(255,250,240,0.4)); }
+            .card .empty-note { padding:24px; text-align:center; color:#64748b; }
+
+            /* --- การจัดวางหน้าเว็บ (LAYOUT) --- */
+            .sidebar { width: var(--sidebar-width); background: white; border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 50; transition: transform 0.3s; }
+            .sidebar-header { padding: 25px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+            .brand-icon { width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+            .brand-text { font-size: 1.25rem; font-weight: 700; color: var(--secondary); letter-spacing: -0.5px; }
+            .menu-list { padding: 20px 15px; flex: 1; overflow-y: auto; }
+            .menu-category { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin: 20px 10px 8px; letter-spacing: 0.5px; }
+            .menu-item { padding: 12px 15px; margin-bottom: 4px; border-radius: 8px; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; gap: 12px; transition: 0.2s; font-weight: 500; }
+            .menu-item:hover { background: #fff7ed; color: var(--primary); }
+            .menu-item.active { background: #fff1e6; color: var(--primary); font-weight: 600; }
+            .user-profile { padding: 20px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; align-items: center; gap: 12px; }
+            .avatar { width: 40px; height: 40px; background: #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.1rem; }
+            
+            .main { flex: 1; display: flex; flex-direction: column; position: relative; }
+            .top-bar { height: 70px; background: white; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; box-shadow: var(--shadow-sm); z-index: 40; }
+            .page-title { font-size: 1.2rem; font-weight: 600; color: var(--secondary); }
+            .content-scroll { padding: 30px; overflow-y: auto; height: 100%; scroll-behavior: smooth; }
+
+            /* --- ตารางและป้ายสถานะ (TABLES & BADGES) --- */
+            .table-container { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+            .table { width: 100%; border-collapse: collapse; background: white; }
+            .table th { background: #f8fafc; padding: 12px 15px; text-align: left; font-weight: 600; color: #475569; font-size: 0.85rem; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; }
+            .table td { padding: 14px 20px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text-main); font-size: 0.95rem; }
+            .table tr:hover { background: #fcfcfc; }
+            .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; display: inline-flex; align-items: center; gap: 4px; }
+            .badge-warning { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+            .badge-info { background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; }
+            .badge-primary { background: #f0f9ff; color: #0369a1; border: 1px solid #e0f2fe; }
+            .badge-success { background: #f0fdf4; color: #15803d; border: 1px solid #dcfce7; }
+            .badge-danger { background: #fff1f2; color: #b91c1c; border: 1px solid #fecaca; }
+            .badge-purple { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }
+            .lab-badge { font-size: 0.75rem; background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; border: 1px solid #e2e8f0; }
+            
+            /* Utility Classes */
+            .text-center { text-align: center; } .text-right { text-align: right; } .text-muted { color: var(--text-muted); }
+
+            /* --- แท็บเมนู (TABS) --- */
+            .tabs { display: flex; flex-wrap: wrap; gap: 8px; row-gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; padding-bottom: 10px; }
+            .tab-btn { padding: 8px 16px; background: transparent; border: none; border-radius: 6px; color: var(--text-muted); cursor: pointer; font-family: 'Prompt'; white-space: nowrap; transition: 0.2s; }
+            .tab-btn:hover { background: #f1f5f9; color: var(--text-main); }
+            .tab-btn.active { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
+
+            /* --- การแจ้งเตือนแบบป๊อปอัพ (TOAST) --- */
+            #toast-container { position: fixed; top: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+            .toast { background: white; padding: 15px 20px; border-radius: 10px; box-shadow: var(--shadow-lg); border-left: 5px solid var(--primary); display: flex; align-items: center; gap: 15px; animation: slideIn 0.3s ease; min-width: 320px; }
+            @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+            /* --- หน้าต่างโมดอล (MODAL) --- */
+            .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+            .modal-card { background: white; width: 100%; max-width: 850px; padding: 0; border-radius: 16px; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+            @keyframes popUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+            .modal-header { padding: 20px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fff; position: sticky; top: 0; z-index: 10; }
+            .modal-body { padding: 30px; background: #fcfcfc; }
+            .modal-footer { padding: 20px 30px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: #fff; }
+
+            /* --- ฟอร์มและสรุปผล (FORMS & SUMMARY) --- */
+            .form-grid-sci { display: grid; grid-template-columns: 3fr 1fr 1fr 40px; gap: 15px; align-items: center; margin-bottom: 10px; padding: 15px; background: white; border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+            .total-summary-box { background: #fff7ed; border: 1px solid #ffedd5; border-radius: 12px; padding: 20px 30px; margin-top: 25px; text-align: right; }
+            .summary-row { display: flex; justify-content: flex-end; gap: 40px; margin-bottom: 8px; font-size: 1rem; color: #555; }
+            .summary-row span:first-child { color: #888; }
+            .summary-row.final { font-size: 1.6rem; color: var(--primary); font-weight: 700; margin-top: 15px; padding-top: 15px; border-top: 2px dashed #fdba74; align-items: center; }
+            .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+            /* Customer UX improvements */
+            .customer-filter-bar { display:flex; gap:12px; align-items:center; margin-bottom:16px; }
+            .customer-search { flex:1; display:flex; gap:8px; align-items:center; }
+            .status-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+            .status-tab { padding:8px 12px; border-radius:999px; background:#f1f5f9; color:#475569; cursor:pointer; font-weight:600; font-size:0.85rem; }
+            .status-tab.active { background:var(--primary); color:white; box-shadow:var(--shadow-sm); }
+            .row-inprogress { background: linear-gradient(90deg, rgba(255,247,237,0.9), rgba(255,255,255,0.6)); }
+            .row-wait { background: linear-gradient(90deg, rgba(239,246,255,0.9), rgba(255,255,255,0.6)); }
+            .row-paid { background: linear-gradient(90deg, rgba(236,253,245,0.9), rgba(255,255,255,0.6)); }
+            .small-badge { font-size:0.75rem; padding:4px 8px; border-radius:10px; }
+            
+            /* --- ADDRESS CARD --- */
+            .addr-card { border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 15px; cursor: pointer; position: relative; transition: 0.2s; background: white; }
+            .addr-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+            .addr-card.active { border: 2px solid var(--primary); background: #fff7ed; }
+            .addr-tag { position: absolute; top: 15px; right: 15px; background: #f1f5f9; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; color: #64748b; font-weight: 600; }
+            .addr-tag.default { background: var(--primary); color: white; }
+            .addr-name { font-weight: 600; font-size: 1.05rem; color: var(--secondary); margin-bottom: 5px; }
+            .addr-detail { font-size: 0.9rem; color: #64748b; line-height: 1.5; }
+            .addr-tax { font-size: 0.85rem; color: #94a3b8; margin-top: 8px; font-family: monospace; background: #f8fafc; display: inline-block; padding: 2px 6px; border-radius: 4px; }
+
+            /* Document Status */
+            .doc-status-wait { color: #d97706; font-weight: 500; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; }
+            .doc-status-ready { color: #10b981; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; }
+            .doc-status-none { color: #cbd5e1; font-size: 0.9rem; }
+
+            /* Searchable Select Custom Style */
+            .searchable-select { position: relative; }
+            .searchable-select input { cursor: text; padding-right: 30px; background-color: #fff; }
+            .searchable-select .options-list { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border); border-radius: 8px; margin-top: 4px; max-height: 200px; overflow-y: auto; z-index: 100; display: none; box-shadow: var(--shadow-md); }
+            .searchable-select .option-item { padding: 10px 15px; cursor: pointer; transition: 0.2s; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+            .searchable-select .option-item:last-child { border-bottom: none; }
+            .searchable-select .option-item:hover { background: #e2e8f0; color: var(--primary); }
+            .searchable-select i.fa-chevron-down { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; font-size: 0.8rem; }
+
+            @media (max-width: 768px) { .sidebar { position: fixed; left: -100%; height: 100%; box-shadow: var(--shadow-lg); } .sidebar.show { left: 0; } .form-grid-sci { grid-template-columns: 1fr; gap: 10px; } .summary-row { justify-content: space-between; gap: 10px; } .form-grid-2 { grid-template-columns: 1fr; } }
+            /* Mobile improvements */
+            @media (max-width: 900px) {
+                .modal-card { width: 96%; max-width: 96%; border-radius: 12px; }
+                .top-bar { padding: 0 12px; }
+                .page-title { font-size: 1rem; }
+                .menu-list { padding: 12px; }
+                .sidebar { width: 100%; left: -100%; }
+                .sidebar.show { left: 0; }
+                .table-container { overflow-x: auto; }
+                .table th, .table td { min-width: 120px; white-space: nowrap; }
+                .tabs { gap:6px; }
+                .btn { padding: 8px 12px; font-size:0.9rem; }
+            }
+        </style>
+    </head>
+    <body>
+
+        <div id="toast-container"></div>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-icon"><i class="fa-solid fa-flask"></i></div>
+                <div>
+                    <div class="brand-text">KCLAB<span style="color:var(--primary)">.</span>Service</div>
+                    <div style="font-size:0.75rem; color:#888;">Sci-Center System</div>
+                </div>
+                <i class="fa-solid fa-xmark" onclick="toggleSidebar()" style="cursor:pointer; margin-left:auto; display:none; color:#888;" id="closeSidebarBtn"></i>
+            </div>
+            <div class="menu-list" id="sidebarMenu"></div>
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">U</div>
+                <div style="flex:1; overflow:hidden;">
+                    <div style="font-weight:600; font-size:0.9rem; white-space:nowrap; text-overflow:ellipsis;" id="userName">User</div>
+                    <div style="font-size:0.75rem; color:#888;" id="userRole">Role</div>
+                </div>
+                <a href="service_login.html" onclick="localStorage.removeItem('kclab_user_email')" style="color:#ef4444; font-size:1.1rem; padding:5px;"><i class="fa-solid fa-right-from-bracket"></i></a>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="top-bar">
+                <div style="display:flex; align-items:center; gap:20px;">
+                    <i class="fa-solid fa-bars" onclick="toggleSidebar()" style="font-size:1.4rem; cursor:pointer; color:#64748b;"></i>
+                    <div class="page-title" id="pageTitle">Dashboard</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div id="notifyBell" style="position:relative; cursor:pointer;">
+                        <i class="fa-solid fa-bell" style="color:#64748b; font-size:1.1rem;" onclick="toggleNotify()"></i>
+                        <div id="notifyBadge" style="position:absolute; top:-6px; right:-8px; background:#e31a1a; color:white; font-size:0.65rem; padding:2px 6px; border-radius:10px; display:none;">0</div>
+                        <div id="notifyDropdown" style="display:none; position:absolute; right:0; top:26px; width:320px; background:white; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.12); padding:10px; z-index:999; max-height:260px; overflow:auto;"></div>
+                    </div>
+                    <div style="font-size:0.9rem; color:#64748b; font-weight:500;">
+                        <i class="fa-regular fa-calendar" style="margin-right:5px;"></i> <span id="currentDate">Today</span>
+                    </div>
+                </div>
+            </div>
+
+                <!-- Add User Modal (styled) -->
+                <div class="modal-overlay" id="addUserModal" style="display:none;">
+                    <div class="modal-card" style="max-width:720px;">
+                        <div class="modal-header">
+                            <h3 style="margin:0; color:var(--primary);"><i class="fa-solid fa-user-plus" style="color:var(--primary);"></i> เพิ่มเจ้าหน้าที่ / Add Staff</h3>
+                            <i class="fa-solid fa-xmark" style="font-size:1.5rem; cursor:pointer; color:#94a3b8;" onclick="closeModal('addUserModal')"></i>
+                        </div>
+                        <div class="modal-body">
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+                                <div>
+                                    <label style="font-weight:600; display:block; margin-bottom:6px;">อีเมล (Email)</label>
+                                    <input id="add_user_email" class="form-control" placeholder="user@domain.com">
+                                </div>
+                                <div>
+                                    <label style="font-weight:600; display:block; margin-bottom:6px;">ชื่อ-นามสกุล (Name)</label>
+                                    <input id="add_user_name" class="form-control" placeholder="ชื่อเต็ม">
+                                </div>
+                                <div>
+                                    <label style="font-weight:600; display:block; margin-bottom:6px;">สิทธิ์ (Role)</label>
+                                    <select id="add_user_role" class="form-control"><option value="scientist">scientist</option><option value="admin">admin</option><option value="customer">customer</option></select>
+                                </div>
+                                <div>
+                                    <label style="font-weight:600; display:block; margin-bottom:6px;">เบอร์โทร (Phone)</label>
+                                    <input id="add_user_phone" class="form-control" placeholder="08x-xxx-xxxx">
+                                </div>
+                                <div style="grid-column:1 / -1; display:flex; gap:12px; align-items:flex-end;">
+                                    <div style="flex:1;">
+                                        <label style="font-weight:600; display:block; margin-bottom:6px;">คณะ (Faculty)</label>
+                                        <select id="add_user_faculty" class="form-control"><option>-- โหลดข้อมูล --</option></select>
+                                    </div>
+                                    <div style="flex:1;">
+                                        <label style="font-weight:600; display:block; margin-bottom:6px;">หน่วยงาน / ศูนย์ (Department / Center)</label>
+                                        <select id="add_user_department" class="form-control"><option>-- เลือกคณะก่อน --</option></select>
+                                    </div>
+                                </div>
+
+                                    <!-- Edit User Modal (styled) -->
+                                    <div class="modal-overlay" id="editUserModal" style="display:none;">
+                                        <div class="modal-card" style="max-width:600px;">
+                                            <div class="modal-header">
+                                                <h3 style="margin:0; color:var(--primary);"><i class="fa-solid fa-user-pen" style="color:var(--primary);"></i> แก้ไขผู้ใช้งาน</h3>
+                                                <i class="fa-solid fa-xmark" style="font-size:1.5rem; cursor:pointer; color:#94a3b8;" onclick="closeModal('editUserModal')"></i>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; align-items:end;">
+                                                    <div>
+                                                        <label style="font-weight:600; display:block; margin-bottom:6px;">ชื่อ</label>
+                                                        <div id="edit_user_name" style="font-weight:700; font-size:1rem; color:#0f172a;">-</div>
+                                                        <div style="font-size:0.85rem; color:#64748b; margin-top:6px;" id="edit_user_email">-</div>
+                                                    </div>
+                                                    <div>
+                                                        <label style="font-weight:600; display:block; margin-bottom:6px;">เบอร์โทร</label>
+                                                        <input id="edit_user_phone" class="form-control" placeholder="08x-xxx-xxxx">
+                                                    </div>
+                                                    <div>
+                                                        <label style="font-weight:600; display:block; margin-bottom:6px;">สิทธิ์ (Role)</label>
+                                                        <select id="edit_user_role" class="form-control"><option value="customer">customer</option><option value="scientist">scientist</option><option value="admin">admin</option><option value="billing">billing</option></select>
+                                                    </div>
+                                                    <div>
+                                                        <label style="font-weight:600; display:block; margin-bottom:6px;">คณะ</label>
+                                                        <div id="edit_user_faculty" style="padding:10px 12px; background:#f8fafc; border-radius:8px;">-</div>
+                                                    </div>
+                                                    <div style="grid-column:1 / -1; display:flex; gap:8px; align-items:center; margin-top:8px;">
+                                                        <div style="flex:1; color:#64748b; font-size:0.95rem;">เปลี่ยนสิทธิ์จะมีผลทันทีต่อการเข้าถึงเมนูของระบบ</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button class="btn btn-secondary" onclick="closeModal('editUserModal')">ยกเลิก</button>
+                                                <button class="btn btn-primary" id="edit_user_save" data-email="" onclick="submitEditUserFromModal(this)">บันทึก</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <div style="grid-column:1 / -1; font-size:0.9rem; color:#64748b;">เลือกคณะแล้วเลือกหน่วยงาน หากข้อมูลคณะ/หน่วยงานไม่ปรากฏ โปรดตั้งค่า <strong>kclab_org</strong> ในระบบ</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="closeModal('addUserModal')">ยกเลิก</button>
+                            <button class="btn btn-primary" onclick="submitAddUserFromModal()">บันทึกเจ้าหน้าที่</button>
+                        </div>
+                    </div>
+                </div>
+            <div class="content-scroll" id="mainContent"></div>
+        </main>
+
+        <div class="modal-overlay" id="prelimModal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3 style="margin:0; border:none; padding:0;"><i class="fa-solid fa-file-lines" style="color:var(--primary);"></i> รายละเอียด (Document)</h3>
+                    <i class="fa-solid fa-xmark" style="font-size:1.5rem; cursor:pointer; color:#94a3b8; transition:0.2s;" onclick="closeModal('prelimModal')"></i>
+                </div>
+                <div class="modal-body">
+                    <div id="adminBanner" style="background:#fff7ed; color:#c2410c; padding:15px; border-radius:8px; margin-bottom:20px; display:none; border:1px solid #ffedd5; font-size:0.95rem;">
+                        <div style="font-weight:600; margin-bottom:5px; font-size:1.1rem;"><i class="fa-solid fa-clipboard-check"></i> ตรวจสอบข้อมูลก่อนออกเอกสาร</div>
+                        <ul style="margin:0; padding-left:20px; line-height:1.6;">
+                            <li><strong>ชื่อโครงการ:</strong> ถูกต้องตามที่ระบุหรือไม่?</li>
+                            <li><strong>ข้อมูลภาษี:</strong> ชื่อผู้เสียภาษี / เลขผู้เสียภาษี / สาขา ถูกต้อง?</li>
+                            <li><strong>รายการทดสอบ:</strong> ราคาและจำนวนถูกต้อง?</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="display:flex; justify-content:space-between; border-bottom:2px solid var(--primary); padding-bottom:20px; margin-bottom:25px;">
+                        <div>
+                            <div style="font-size:1.4rem; font-weight:700; color:var(--primary); letter-spacing:-0.5px;">KMITL Service Center</div>
+                            <div style="color:#64748b; font-weight:500;">ศูนย์เครื่องมือวิทยาศาสตร์ (KCLAB)</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:700; font-size:1.1rem; color:var(--secondary);" id="p_doc_type">ใบเสนอราคา</div>
+                            <div style="color:#64748b; font-size:0.9rem;">Date: <span id="p_date"></span></div>
+                        </div>
+                    </div>
+
+                    <div style="background:#f8fafc; padding:25px; border-radius:12px; margin-bottom:30px; border:1px solid #e2e8f0;">
+                        <h3 id="p_job_title" style="margin-top:0; color:var(--primary); font-size:1.2rem; margin-bottom:20px; border-bottom:none; padding-bottom:0;"></h3>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:40px;">
+                            <div>
+                                <strong style="color:#334155; font-size:0.95rem; display:block; margin-bottom:5px;">ผู้ว่าจ้าง (Customer)</strong>
+                                <div id="p_cust" style="font-weight:600; font-size:1.1rem; color:#0f172a;"></div>
+                                <div id="p_tax" style="color:#64748b; font-size:0.9rem; font-family:monospace; margin-top:4px;"></div>
+                                <div id="p_addr_full" style="color:#64748b; font-size:0.95rem; margin-top:8px; line-height:1.5;"></div>
+                            </div>
+                            <div>
+                                <strong style="color:#334155; font-size:0.95rem; display:block; margin-bottom:5px;">ผู้ทดสอบ (Scientist)</strong>
+                                <div id="p_sci" style="font-weight:600; font-size:1.1rem; color:#0f172a;"></div>
+                                <div style="color:#64748b; font-size:0.95rem; margin-top:4px;">Central Lab KMITL</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="table">
+                            <thead><tr><th>รายการ (Description)</th><th width="15%" class="text-center">จำนวน</th><th width="20%" class="text-right">ราคา/หน่วย</th><th width="20%" class="text-right">รวม</th></tr></thead>
+                            <tbody id="p_items"></tbody>
+                            <tfoot style="background:#f8fafc; font-weight:600; color:#334155;">
+                                <tr><td colspan="3" style="text-align:right; padding-top:20px;">รวมเป็นเงิน (Subtotal)</td><td style="text-align:right; padding-top:20px;" id="p_subtotal">0.00</td></tr>
+                                <tr><td colspan="3" style="text-align:right; border:none;">ภาษีมูลค่าเพิ่ม 7% (VAT)</td><td style="text-align:right; border:none;" id="p_vat">0.00</td></tr>
+                                <tr style="color:var(--primary); font-size:1.2rem;"><td colspan="3" style="text-align:right; border-top:2px solid #cbd5e1; padding-bottom:20px;">ยอดเงินสุทธิ (Grand Total)</td><td style="text-align:right; border-top:2px solid #cbd5e1; padding-bottom:20px;" id="p_total">0.00</td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div id="p_result_section" style="margin-top:30px; display:none;">
+                        <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:20px; border-radius:12px; display:flex; align-items:center; gap:20px;">
+                            <div style="width:50px; height:50px; background:#dbeafe; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+                                <i class="fa-solid fa-file-medical" style="font-size:1.5rem; color:#2563eb;"></i>
+                            </div>
+                            <div style="flex:1;">
+                                <div style="font-weight:700; color:#1e40af; font-size:1.05rem;">ผลการทดสอบเสร็จสมบูรณ์</div>
+                                <div style="font-size:0.9rem; color:#60a5fa;">ท่านสามารถดาวน์โหลดไฟล์รายงานผลได้ที่นี่</div>
+                            </div>
+                            <a href="#" id="p_result_link" target="_blank" class="btn btn-primary"><i class="fa-solid fa-download"></i> ดาวน์โหลดผล</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" id="p_actions"></div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="paymentModal">
+            <div class="modal-card" style="max-width:480px; text-align:center;">
+                <div class="modal-header" style="justify-content:center; border:none; padding-bottom:0;">
+                    <h3 style="font-size:1.6rem; color:var(--primary); border:none; margin:0;">ชำระค่าบริการ</h3>
+                </div>
+                <div class="modal-body" style="background:white; padding-top:10px;">
+                    <p style="color:#64748b; font-size:1.1rem; margin-bottom:5px;">ยอดชำระสุทธิ</p>
+                    <div style="font-size:2.8rem; font-weight:700; color:#0f172a; margin-bottom:30px;" id="pay_amount">0.00</div>
+                    <div class="tabs" style="justify-content:center; margin-bottom:25px; border:none;">
+                        <button class="tab-btn active" onclick="switchPayTab('qr')" style="border:1px solid var(--border); border-radius:20px; margin:0 5px; padding:8px 20px;"><i class="fa-solid fa-qrcode"></i> Thai QR</button>
+                        <button class="tab-btn" onclick="switchPayTab('credit')" style="border:1px solid var(--border); border-radius:20px; margin:0 5px; padding:8px 20px;"><i class="fa-regular fa-credit-card"></i> บัตรเครดิต</button>
+                    </div>
+                    <div id="pay_qr" class="pay-content active">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" style="width:200px; mix-blend-mode:multiply; border:1px solid #eee; padding:10px; border-radius:10px;">
+                        <p style="font-size:0.9rem; color:#64748b; margin-top:15px;">สแกนเพื่อชำระเงินผ่าน Mobile Banking</p>
+                    </div>
+                    <div id="pay_credit" class="pay-content" style="display:none; text-align:left;">
+                        <label style="font-size:0.9rem; margin-bottom:5px; display:block;">หมายเลขบัตร</label>
+                        <input type="text" class="form-control" placeholder="0000 0000 0000 0000" style="margin-bottom:15px; letter-spacing:1px;">
+                        <div style="display:flex; gap:15px;">
+                            <div style="flex:1;"><label style="font-size:0.9rem; margin-bottom:5px; display:block;">วันหมดอายุ</label><input type="text" class="form-control" placeholder="MM/YY"></div>
+                            <div style="flex:1;"><label style="font-size:0.9rem; margin-bottom:5px; display:block;">CVV</label><input type="text" class="form-control" placeholder="123"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="justify-content:center; padding-top:0; border:none; flex-direction:column;">
+                    <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="processPayment()">ยืนยันการชำระเงิน</button>
+                    <button class="btn btn-secondary" style="width:100%; margin-top:10px; padding:12px; border:none;" onclick="closeModal('paymentModal')">ยกเลิก</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="pickupModal">
+            <div class="modal-card" style="max-width:500px; text-align:center;">
+                <div class="modal-body" style="padding:40px 30px;">
+                    <div style="width:70px; height:70px; background:#dcfce7; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px;">
+                        <i class="fa-solid fa-building-circle-check" style="font-size:2.5rem; color:#16a34a;"></i>
+                    </div>
+                    <h3 style="color:var(--secondary); margin:0 0 10px; font-size:1.4rem;">ใบเสร็จรับเงินออกแล้ว!</h3>
+                    <p style="color:#64748b; font-size:1rem; line-height:1.6;">กรุณาติดต่อรับเอกสารฉบับจริงได้ที่:</p>
+                    <div id="pickup_center" style="background:#f1f5f9; padding:15px; border-radius:10px; margin:15px 0; font-weight:600; color:var(--primary); font-size:1.1rem; border:2px dashed #cbd5e1;">-</div>
+                    <p style="font-size:0.85rem; color:#94a3b8;">(ในวันและเวลาราชการ)</p>
+                    <button class="btn btn-primary" style="width:100%; margin-top:20px; padding:12px;" onclick="closeModal('pickupModal')">รับทราบ</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="receiptModal">
+            <div class="modal-card" style="max-width:620px;">
+                <div class="modal-header">
+                    <h3 style="margin:0; color:var(--primary);"><i class="fa-solid fa-receipt" style="color:var(--primary);"></i> ออกใบเสร็จรับเงิน</h3>
+                    <i class="fa-solid fa-xmark" style="font-size:1.5rem; cursor:pointer; color:#94a3b8;" onclick="closeModal('receiptModal')"></i>
+                </div>
+                <div class="modal-body" style="background:#fff;">
+                    <div style="display:flex; gap:18px; align-items:flex-start;">
+                        <div style="flex:1;">
+                            <div style="font-weight:700; font-size:1rem; color:#0f172a;" id="r_job_title">-</div>
+                            <div style="color:var(--muted); margin-top:6px;" id="r_cust">-</div>
+                            <div style="margin-top:12px; color:#334155; font-weight:600;">ยอดชำระสุทธิ</div>
+                            <div style="font-size:1.8rem; color:var(--primary); font-weight:800; margin-top:6px;" id="r_total">0.00</div>
+                        </div>
+                        <div style="width:260px; background:#f8fafc; border-radius:10px; padding:12px; border:1px solid #eef2f6;">
+                            <div style="font-size:0.85rem; color:var(--muted);">เลขที่ใบงาน</div>
+                            <div style="font-weight:700; font-size:1.05rem; margin-bottom:8px;" id="r_job_id">-</div>
+                            <div style="font-size:0.85rem; color:var(--muted);">วันที่</div>
+                            <div id="r_date" style="font-weight:600; margin-bottom:8px;">-</div>
+                            <div style="font-size:0.85rem; color:var(--muted);">ออกโดย</div>
+                            <div id="r_issuer" style="font-weight:700; color:#0f172a;">-</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px; color:var(--muted);">หมายเหตุ: เมื่อตกลงออกใบเสร็จแล้ว สถานะงานจะเปลี่ยนเป็น <strong>เสร็จสมบูรณ์</strong> และลูกค้าสามารถมารับใบเสร็จได้</div>
+                </div>
+                <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="color:var(--muted); font-size:0.9rem;">ตรวจสอบแล้วถูกต้องหรือไม่?</div>
+                    <div>
+                        <button class="btn btn-secondary" onclick="closeModal('receiptModal')">ยกเลิก</button>
+                        <button class="btn btn-success" id="r_confirm_btn">ยืนยันออกใบเสร็จ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // --- การตั้งค่าและสถานะเริ่มต้น (CONFIG & STATE) ---
+            let labCenters = [
+                "ศูนย์เครื่องมือวิเคราะห์กลาง", "ศูนย์เคมี", "ศูนย์วัสดุ", "ศูนย์จุลชีววิทยา", "ศูนย์สิ่งแวดล้อม", 
+                "ศูนย์อาหาร", "ศูนย์พันธุศาสตร์", "ศูนย์เทคโนโลยีชีวภาพ", "ศูนย์สอบเทียบเครื่องมือ", 
+                "ศูนย์วิจัยยาง", "ศูนย์นาโนเทคโนโลยี", "ศูนย์พลังงาน", "ศูนย์คอมพิวเตอร์"
+            ];
+
+            // Init Data
+            if(!localStorage.getItem('kclab_users')) {
+                localStorage.setItem('kclab_users', JSON.stringify([
+                    { 
+                        email: 'somchai@gmail.com', name: 'คุณสมชาย รักดี', role: 'customer', phone: '081-111-1111', 
+                        addresses: [{ 
+                            id: 1, default: true, taxName: 'บจก. สมชายพานิช', taxId: '0105551234567', branch: 'สำนักงานใหญ่',
+                            addrDetail: '123 อาคารสมชาย ถ.สุขุมวิท', subDistrict: 'บางนา', district: 'บางนา', province: 'กทม.', zip: '10260' 
+                        }] 
+                    },
+                    { email: 'jane@kclab.com', name: 'Dr. Jane Scientist', role: 'scientist', phone: '02-123-4567', addresses: [] },
+                    { email: 'admin@kclab.com', name: 'Admin Staff', role: 'admin', phone: '-', addresses: [] }
+                ]));
+            }
+            if(!localStorage.getItem('kclab_services')) {
+                localStorage.setItem('kclab_services', JSON.stringify([
+                    { id: 1, center: 'ศูนย์เครื่องมือวิเคราะห์กลาง', name: 'ค่าบริการวิเคราะห์ HPLC', price: 5000, cost: 3000, unit: 'ตัวอย่าง', linkedTool: null },
+                    { id: 2, center: 'ศูนย์วัสดุ', name: 'ค่าเช่าเครื่อง SEM (High Res)', price: 2500, cost: 1000, unit: 'ชั่วโมง', linkedTool: 2 }
+                ]));
+            }
+            // Init tools DB (from reservation system)
+            if(!localStorage.getItem('kclab_tools')) {
+                localStorage.setItem('kclab_tools', JSON.stringify([
+                    { id: 1, name: 'HPLC-01', center: 'ศูนย์เครื่องมือวิเคราะห์กลาง' },
+                    { id: 2, name: 'SEM-HighRes-01', center: 'ศูนย์วัสดุ' },
+                    { id: 3, name: 'GC-MS-01', center: 'ศูนย์เคมี' }
+                ]));
+            }
+
+            // Sample organization data for testing (faculty -> centers) if not configured by super-admin
+            if(!localStorage.getItem('kclab_org')) {
+                localStorage.setItem('kclab_org', JSON.stringify([
+                    { faculty: 'คณะวิทยาศาสตร์', centers: ['ศูนย์เครื่องมือวิเคราะห์กลาง', 'ศูนย์เคมี'] },
+                    { faculty: 'คณะวิศวกรรมศาสตร์', centers: ['ศูนย์วัสดุ', 'ศูนย์นาโนเทคโนโลยี'] }
+                ]));
+            }
+
+            let databaseUsers = JSON.parse(localStorage.getItem('kclab_users'));
+            let services = JSON.parse(localStorage.getItem('kclab_services'));
+            let jobs = JSON.parse(localStorage.getItem('kclab_jobs')) || [];
+            // synchronize lab centers from reservation tools and kclab_org (union)
+            try {
+                const _tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                const centersFromTools = new Set();
+                _tools.forEach(t => {
+                    let c = t.center || t.dept || t.department || t.lab || t.location || t.faculty || '';
+                    if(typeof c === 'object' && c) c = c.name || c.center || c.label || '';
+                    if(c) centersFromTools.add(c);
+                });
+                // also include centers declared in kclab_org
+                const orgRaw = localStorage.getItem('kclab_org');
+                const orgFacs = parseKclabOrg(orgRaw || '[]');
+                const centersFromOrg = new Set();
+                orgFacs.forEach(f => { (f.centers||[]).forEach(c=>{ if(c) centersFromOrg.add(c); }); });
+                const union = new Set([...centersFromTools, ...centersFromOrg]);
+                if(union.size > 0) labCenters = Array.from(union);
+            } catch(e) { /* ignore parsing errors */ }
+            let role = localStorage.getItem('kclab_service_role') || 'customer';
+            let userEmail = localStorage.getItem('kclab_user_email') || 'somchai@gmail.com';
+            let currentUser = databaseUsers.find(u => u.email === userEmail) || databaseUsers[0];
+            
+            let currentJobId = null;
+            let currentAdminTab = labCenters[0];
+
+            // --- ฟังก์ชันช่วยเหลือทั่วไป (UTILS) ---
+            const saveData = () => {
+                // [DEV NOTE] This function persists data to LocalStorage for the demo.
+                // In production, replace these lines with API calls (e.g., await api.post('/users', databaseUsers)).
+                localStorage.setItem('kclab_users', JSON.stringify(databaseUsers));
+                localStorage.setItem('kclab_services', JSON.stringify(services));
+                localStorage.setItem('kclab_jobs', JSON.stringify(jobs));
+            };
+            const showToast = (msg, type='info') => {
+                const t = document.createElement('div');
+                t.className = 'toast';
+                t.style.borderLeftColor = type==='success'?'#10b981':(type==='error'?'#ef4444':'#E35205');
+                t.innerHTML = `<i class="fa-solid ${type==='success'?'fa-circle-check':(type==='error'?'fa-circle-xmark':'fa-circle-info')}" style="font-size:1.5rem; color:${type==='success'?'#10b981':(type==='error'?'#ef4444':'#E35205')}"></i> <div style="flex:1;"><strong>System:</strong> ${msg}</div>`;
+                document.getElementById('toast-container').appendChild(t);
+                setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
+            };
+            const formatMoney = (num) => num.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            const renderStatusBadge = (status) => {
+                if(status === 'prelim') return '<span class="badge badge-warning">รอตรวจสอบ</span>';
+                if(status === 'wait_docs') return '<span class="badge badge-warning">รอเอกสาร</span>';
+                if(status === 'wait_pay') return '<span class="badge badge-info">รอชำระเงิน</span>';
+                if(status === 'paid') return '<span class="badge badge-primary">ชำระแล้ว</span>';
+                if(status === 'pending_pickup') return '<span class="badge badge-purple">รอรับเอกสาร</span>';
+                if(status === 'completed') return '<span class="badge badge-success">เสร็จสมบูรณ์</span>';
+                if(status === 'rejected') return '<span class="badge badge-danger">ยกเลิกโดยลูกค้า</span>';
+                return `<span class="badge">${status}</span>`;
+            };
+
+            // --- ระบบแจ้งเตือน (Notifications) ---
+            function _getNotifications() {
+                try { return JSON.parse(localStorage.getItem('kclab_notifications')||'[]'); } catch(e){ return []; }
+            }
+            function _saveNotifications(n) { localStorage.setItem('kclab_notifications', JSON.stringify(n)); }
+            function addNotification(note) {
+                const all = _getNotifications();
+                note.id = 'N-' + Date.now().toString().slice(-6);
+                note.read = false;
+                note.createdAt = new Date().toISOString();
+                all.unshift(note);
+                _saveNotifications(all);
+                renderNotifications();
+            }
+            function getNotificationsForCurrentUser() {
+                const all = _getNotifications();
+                // show notifications that match role or recipientEmail (if provided)
+                return all.filter(n => {
+                    if(n.recipientEmail && currentUser && currentUser.email) return n.recipientEmail === currentUser.email;
+                    if(n.recipient && currentUser && currentUser.name && n.recipient === currentUser.name) return true; // Support name-based recipient
+                    if(n.role) return n.role === role;
+                    return true;
+                });
+            }
+            function markNotificationRead(id) {
+                const all = _getNotifications();
+                const idx = all.findIndex(x=>x.id===id);
+                if(idx>-1) { all[idx].read = true; _saveNotifications(all); renderNotifications(); }
+            }
+            function renderNotifications() {
+                const list = getNotificationsForCurrentUser();
+                const unread = list.filter(n=>!n.read).length;
+                const badge = document.getElementById('notifyBadge');
+                const dd = document.getElementById('notifyDropdown');
+                if(!badge || !dd) return;
+                if(unread>0) { badge.style.display='block'; badge.innerText = unread; } else { badge.style.display='none'; }
+                dd.innerHTML = '';
+                if(list.length===0) { dd.innerHTML = '<div style="color:#666; text-align:center; padding:20px;">ไม่มีการแจ้งเตือน</div>'; return; }
+                
+                const header = document.createElement('div');
+                header.style.cssText = 'display:flex; justify-content:space-between; padding:8px 12px; border-bottom:1px solid #f0f0f0; background:#f8fafc; position:sticky; top:0;';
+                header.innerHTML = '<span style="font-weight:600; font-size:0.9rem;">Notifications</span><span style="font-size:0.8rem; color:#ef4444; cursor:pointer;" onclick="clearAllNotifications()">Clear All</span>';
+                dd.appendChild(header);
+
+                list.slice(0,50).forEach(n=>{
+                    const el = document.createElement('div'); el.style.padding='8px'; el.style.borderBottom='1px solid #f0f0f0'; el.style.cursor='pointer';
+                    el.innerHTML = `<div style="font-weight:600;">${n.title}</div><div style="font-size:0.85rem; color:#666;">${n.message}</div><div style="font-size:0.75rem; color:#999; margin-top:4px;">${new Date(n.createdAt).toLocaleString()}</div>`;
+                    el.onclick = ()=>{ markNotificationRead(n.id); if(n.link) openDocument(n.link, 'detail'); };
+                    dd.appendChild(el);
+                });
+            }
+            function clearAllNotifications() {
+                let all = _getNotifications();
+                const kept = all.filter(n => {
+                    if(n.recipientEmail && currentUser && currentUser.email && n.recipientEmail === currentUser.email) return false;
+                    if(n.recipient && currentUser && currentUser.name && n.recipient === currentUser.name) return false;
+                    if(n.role && n.role === role) return false;
+                    return true;
+                });
+                _saveNotifications(kept);
+                renderNotifications();
+            }
+            function toggleNotify(){ const d=document.getElementById('notifyDropdown'); if(!d) return; d.style.display = d.style.display==='block'?'none':'block'; }
+            // Parse kclab_org into [{name: 'Faculty', centers: ['Center A','Center B']}, ...]
+            function parseKclabOrg(raw) {
+                if(!raw) return [];
+                try {
+                    const obj = JSON.parse(raw);
+                    const out = [];
+                    const normalizeEntry = (f) => {
+                        const fname = f.faculty || f.name || f.title || f.facultyName || f.label || null;
+                        let deps = [];
+                            if(Array.isArray(f.centers)) deps = deps.concat(f.centers.map(c=> typeof c === 'string' ? c : (c.name||c.center||c.label)));
+                            if(Array.isArray(f.departments)) deps = deps.concat(f.departments.map(c=> typeof c === 'string' ? c : (c.name||c.center||c.label)));
+                            // support reservation system shape: { name, depts: [...] }
+                            if(Array.isArray(f.depts)) deps = deps.concat(f.depts.map(c=> typeof c === 'string' ? c : (c.name||c.center||c.label)));
+                        if(Array.isArray(f.children)) deps = deps.concat(f.children.map(c=> typeof c === 'string' ? c : (c.name||c.center||c.label)));
+                        deps = Array.from(new Set(deps.filter(Boolean)));
+                        if(fname) out.push({ name: fname, centers: deps });
+                    };
+
+                    if(Array.isArray(obj)) { obj.forEach(normalizeEntry); return out; }
+
+                    // common container arrays
+                    const arr = obj.faculties || obj.departments || obj.depts || obj.data || obj.items || obj.groups || null;
+                    if(Array.isArray(arr)) { arr.forEach(normalizeEntry); if(out.length) return out; }
+
+                    // object mapping facultyName -> array of centers
+                    if(typeof obj === 'object') {
+                        Object.keys(obj).forEach(k => {
+                            const v = obj[k];
+                            if(Array.isArray(v)) {
+                                const deps = v.map(x => typeof x === 'string' ? x : (x.name||x.center||x.label)).filter(Boolean);
+                                out.push({ name: k, centers: Array.from(new Set(deps)) });
+                            }
+                        });
+                        if(out.length) return out;
+                    }
+                    return [];
+                } catch(e){ console.error('parseKclabOrg error', e); return []; }
+            }
+
+            // Return faculties that have at least one tool usable externally ('external' or 'both')
+            function filterFacultiesByExternalTools(faculties, tools) {
+                const normalize = s => (s||'').toString().trim().toLowerCase();
+                if(!Array.isArray(faculties)) return [];
+                const allowed = t => t && (t.serviceType === 'both' || t.serviceType === 'external');
+                return faculties.filter(f => {
+                    const centers = f.centers || [];
+                    return centers.some(center => {
+                        const dn = normalize(center);
+                        return tools.some(t => {
+                            if(!allowed(t)) return false;
+                            let tc = t.dept || t.department || t.center || t.lab || t.faculty || t.location || '';
+                            if(typeof tc === 'object' && tc) tc = tc.name || tc.center || tc.label || '';
+                            const tnorm = normalize(tc);
+                            return tnorm === dn || (tnorm && dn && (tnorm.includes(dn) || dn.includes(tnorm)));
+                        });
+                    });
+                });
+            }
+
+            // Permission helper: who can issue which document
+            function canIssue(type) {
+                // role is a global var
+                if(!role) return false;
+                if(role === 'admin') return true;
+                if(type === 'quote') return (role === 'officer' || role === 'billing');
+                if(type === 'invoice') return (role === 'billing');
+                if(type === 'receipt') return (role === 'billing' || role === 'cashier');
+                return false;
+            }
+
+            // --- การทำงานหลัก (CORE) ---
+            document.addEventListener('DOMContentLoaded', () => {
+                document.getElementById('currentDate').innerText = new Date().toLocaleDateString('th-TH', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+                document.getElementById('userAvatar').innerText = currentUser.name.charAt(0);
+                renderSidebar();
+                routeView();
+                
+                // [DEV NOTE] In production, fetch initial data here: await Promise.all([fetchUsers(), fetchServices(), ...])
+                // Close custom selects when clicking outside
+                document.addEventListener('click', function(e) {
+                    if(!e.target.closest('.searchable-select')) {
+                        document.querySelectorAll('.options-list').forEach(el => el.style.display = 'none');
+                    }
+                });
+            });
+
+            function toggleSidebar() { document.getElementById('sidebar').classList.toggle('show'); }
+            function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+            function renderSidebar() {
+                document.getElementById('userName').innerText = currentUser.name;
+                document.getElementById('userRole').innerText = role.toUpperCase();
+                const menu = document.getElementById('sidebarMenu');
+                // compute admin pending counts for badges
+                const pendingQuoteCount = jobs.filter(j=> (j.status==='wait_quote' || j.needsQuote) && !j.quoteReady).length;
+                let html = '';
+                const createItem = (icon, text, onclick, active=false) => 
+                    `<div class="menu-item ${active?'active':''}" onclick="${onclick}"><i class="${icon}"></i> ${text}</div>`;
+                const createHeader = (text) => `<div class="menu-category">${text}</div>`;
+
+                if(role === 'customer') {
+                    html += createHeader('Service');
+                    html += createItem('fa-solid fa-list-check', 'รายการของฉัน', 'loadCustomerView()', true);
+                    html += createHeader('Account');
+                    html += createItem('fa-solid fa-user-pen', 'ข้อมูลส่วนตัว', 'loadProfileView()');
+                    html += createItem('fa-solid fa-map-location-dot', 'ที่อยู่ใบเสร็จ', 'loadAddressView()');
+                } else if(role === 'scientist') {
+                    html += createHeader('Workstation');
+                    html += createItem('fa-solid fa-file-circle-plus', 'สร้างใบงานใหม่', 'loadScientistView()', true);
+                    html += createItem('fa-solid fa-clock-rotate-left', 'ประวัติงานที่ส่งแล้ว', 'loadScientistHistory()');
+                } else { // Admin
+                    html += createHeader('Document Flow');
+                    // show pending quote count as red badge when present
+                    const quoteLabel = 'อนุมัติเอกสารการเงิน' + (pendingQuoteCount>0 ? ` <span style="background:#e31a1a;color:white;padding:2px 8px;border-radius:10px;font-size:0.75rem;margin-left:8px;">${pendingQuoteCount}</span>` : '');
+                    html += createItem('fa-solid fa-file-invoice', quoteLabel, 'loadAdminView()', true);
+                    html += createHeader('Archives');
+                    html += createItem('fa-solid fa-box-archive', 'ประวัติ Quote', 'loadAdminQuoteHistory()');
+                    html += createItem('fa-solid fa-file-invoice-dollar', 'ประวัติ Invoice', 'loadAdminInvoiceHistory()');
+                    html += createItem('fa-solid fa-receipt', 'ประวัติใบเสร็จ', 'loadAdminReceiptHistory()');
+                    html += createHeader('Management');
+                    html += createItem('fa-solid fa-chart-pie', 'รายงานรายได้', 'loadAdminReport()');
+                    html += createItem('fa-solid fa-gears', 'ตั้งค่ารายการบริการ', 'loadAdminServices()');
+                    html += createItem('fa-solid fa-users-gear', 'จัดการผู้ใช้งาน', 'loadAdminUsers()');
+                }
+                menu.innerHTML = html;
+            }
+
+            function routeView() {
+                if(role === 'scientist') loadScientistView();
+                else if(role === 'customer') loadCustomerView();
+                else loadAdminView();
+            }
+
+            // ==========================================
+            // 🔬 ส่วนของนักวิทยาศาสตร์ (SCIENTIST MODULE)
+            // ==========================================
+            function loadScientistView() {
+                document.getElementById('pageTitle').innerText = 'สร้างใบงานใหม่ (Create Job)';
+                window.allServices = services;
+                // Get org data with faculty and centers
+                const orgFacs = parseKclabOrg(localStorage.getItem('kclab_org') || '[]');
+
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="card">
+                        <h3><i class="fa-solid fa-1" style="color:var(--primary);"></i> ข้อมูลงานและลูกค้า</h3>
+                        <div class="form-group" style="margin-bottom:20px;">
+                            <label style="font-size:0.9rem; font-weight:600; margin-bottom:8px; display:block;">หัวข้อ/ชื่อโครงการ (Job Title) <span style="color:red">*</span></label>
+                            <input type="text" id="jobTitle" class="form-control" placeholder="เช่น วิเคราะห์สารตัวอย่างโครงการวิจัย...">
+                        </div>
+                        <div class="form-group" style="margin-bottom:20px;">
+                            <label style="font-size:0.9rem; font-weight:600; margin-bottom:8px; display:block;">บันทึกช่วยจำ (Internal Note) <span style="font-weight:400; color:#888;">*ไม่แสดงในใบเสนอราคา</span></label>
+                            <textarea id="jobInternalNote" class="form-control" rows="2" placeholder="ระบุรายละเอียดเพิ่มเติมสำหรับเจ้าหน้าที่..."></textarea>
+                        </div>
+                        <div style="display:flex; gap:15px; align-items:flex-end;">
+                            <div style="flex:1;">
+                                <label style="font-size:0.9rem; font-weight:600; margin-bottom:8px; display:block;">อีเมลลูกค้า (Customer Email)</label>
+                                <input type="email" id="searchEmail" class="form-control" placeholder="user@example.com">
+                            </div>
+                            <button class="btn btn-primary" onclick="searchCustomer()" style="height:46px; width:100px;">ค้นหา</button>
+                        </div>
+                        <div id="custResult" style="background:#f0f9ff; border:1px solid #bce3eb; padding:15px; margin-top:20px; border-radius:10px; display:none; align-items:center; gap:15px;">
+                            <div style="width:40px; height:40px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--primary); box-shadow:var(--shadow-sm);">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight:700; color:#0c4a6e; font-size:1.05rem;">พบลูกค้า: <span id="resName">-</span></div>
+                                <div style="font-size:0.85rem; color:#0284c7;">ระบบจะใช้ที่อยู่ใบกำกับภาษีเริ่มต้นของลูกค้าโดยอัตโนมัติ</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" id="jobForm" style="display:none; animation: slideIn 0.4s ease;">
+                        <h3><i class="fa-solid fa-2" style="color:var(--primary);"></i> รายการค่าบริการ</h3>
+                        <div style="background:#f8fafc; padding:20px; border-radius:10px; border:1px solid var(--border); margin-bottom:20px; display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                            <div>
+                                <label style="font-weight:600; color:#475569; margin-bottom:8px; display:block;">เลือกคณะ (Faculty) <span style="color:red">*</span></label>
+                                <div class="searchable-select" id="faculty_wrapper">
+                                    <input type="text" id="facultyFilter" class="form-control" placeholder="เลือกคณะ..." onkeyup="filterCustomSelect(this)" onclick="toggleCustomSelect(this)" autocomplete="off">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                    <div class="options-list" id="faculty_options"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <label style="font-weight:600; color:#475569; margin-bottom:8px; display:block;">เลือกศูนย์ (Center) <span style="color:red">*</span></label>
+                                <div class="searchable-select" id="center_wrapper">
+                                    <input type="text" id="centerFilter" class="form-control" placeholder="เลือกศูนย์..." onkeyup="filterCustomSelect(this)" onclick="toggleCustomSelect(this)" autocomplete="off" disabled>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                    <div class="options-list" id="center_options"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="itemContainer"></div>
+                        <button class="btn btn-secondary" onclick="addJobItem()" style="width:100%; border-style:dashed; color:var(--primary); border-color:var(--primary); padding:12px;">+ เพิ่มรายการทดสอบ</button>
+                        <div class="total-summary-box">
+                            <div class="summary-row final"><span>ยอดสุทธิ (Total Amount):</span> <span><span id="liveTotal">0.00</span> บาท</span></div>
+                        </div>
+                        <div style="margin-top:30px; text-align:right;">
+                            <button class="btn btn-primary" onclick="submitJob()" style="padding:14px 40px; font-size:1.1rem; box-shadow:var(--shadow-lg);">🚀 สร้างใบงาน (Create Job)</button>
+                        </div>
+                    </div>`;
+                
+                // Init faculty options
+                populateCustomSelect('faculty', orgFacs.map(f=>f.name));
+            }
+
+            function populateCustomSelect(type, items) {
+                const container = document.getElementById(type + '_options');
+                container.innerHTML = '';
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'option-item';
+                    div.innerText = item;
+                    div.onclick = () => selectOption(type, item);
+                    container.appendChild(div);
+                });
+            }
+
+            function toggleCustomSelect(input) {
+                document.querySelectorAll('.options-list').forEach(el => {
+                    if(el.id !== input.id.replace('Filter','_options')) el.style.display = 'none';
+                });
+                const list = document.getElementById(input.id.replace('Filter','_options'));
+                if(list) {
+                    list.style.display = list.style.display === 'block' ? 'none' : 'block';
+                    const items = list.querySelectorAll('.option-item');
+                    items.forEach(i => i.style.display = 'block');
+                }
+            }
+
+            function filterCustomSelect(input) {
+                const filter = input.value.toLowerCase();
+                const list = document.getElementById(input.id.replace('Filter','_options'));
+                if(!list) return;
+                list.style.display = 'block';
+                const items = list.querySelectorAll('.option-item');
+                items.forEach(i => {
+                    if(i.innerText.toLowerCase().includes(filter)) i.style.display = 'block';
+                    else i.style.display = 'none';
+                });
+            }
+
+            function selectOption(type, value) {
+                const input = document.getElementById(type + 'Filter');
+                input.value = value;
+                document.getElementById(type + '_options').style.display = 'none';
+                if(type === 'faculty') updateCenterOptions();
+                if(type === 'center') filterServices();
+            }
+
+            function updateCenterOptions() {
+                const fac = document.getElementById('facultyFilter').value;
+                const centerInput = document.getElementById('centerFilter');
+                const centerListEl = document.getElementById('center_options');
+                centerListEl.innerHTML = '';
+                centerInput.value = '';
+                
+                if(!fac) {
+                    centerInput.disabled = true;
+                    return;
+                }
+                centerInput.disabled = false;
+                
+                const orgFacs = parseKclabOrg(localStorage.getItem('kclab_org') || '[]');
+                const facObj = orgFacs.find(f => f.name === fac);
+                if(!facObj) return;
+                
+                const centers = facObj.centers || [];
+                populateCustomSelect('center', centers);
+            }
+
+            function filterServices() {
+                let c = document.getElementById('centerFilter').value;
+                let list = window.allServices.filter(s => s.center === c);
+                let opts = `<option value="">-- เลือกรายการ --</option>`;
+                list.forEach(s => opts += `<option value="${s.id}" data-price="${s.price}" data-unit="${s.unit}">${s.name}</option>`);
+                window.currentOpts = opts;
+                document.getElementById('itemContainer').innerHTML = ''; 
+                addJobItem(); 
+            }
+
+            function addJobItem(nameOrId='', qty=1, price='') {
+                let div = document.createElement('div');
+                div.className = "form-grid-sci";
+                div.innerHTML = `
+                    <div style="grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center;">
+                        <label style="font-size:0.85rem; color:#64748b; font-weight:600;">รายการทดสอบ</label>
+                        <span class="unit-badge badge badge-info" style="display:none;">-</span>
+                    </div>
+                    <select class="form-control item-select" onchange="updateRow(this)">${window.currentOpts || '<option>กรุณาเลือกศูนย์ก่อน</option>'}</select>
+                    <input type="number" class="form-control item-qty" value="${qty}" min="1" onchange="calcTotal()" placeholder="จำนวน">
+                    <input type="number" class="form-control item-price" value="${price}" readonly placeholder="ราคา/หน่วย" style="background:#f1f5f9;">
+                    <button class="btn btn-danger" onclick="removeRow(this)" style="height:46px; width:46px; padding:0;"><i class="fa-solid fa-trash"></i></button>
+                `;
+                document.getElementById('itemContainer').appendChild(div);
+                // Pre-select if value passed (supports service id or name)
+                if(nameOrId){
+                    let s = div.querySelector('select');
+                    // try numeric id first
+                    if(!isNaN(parseInt(nameOrId))) {
+                        for(let i=0;i<s.options.length;i++) if(s.options[i].value==nameOrId) s.selectedIndex=i;
+                    } else {
+                        for(let i=0;i<s.options.length;i++) if(s.options[i].text===nameOrId) s.selectedIndex=i;
+                    }
+                    // update price/unit after programmatic selection
+                    if(s.selectedIndex> -1) updateRow(s);
+                }
+                calcTotal();
+            }
+
+            window.updateRow = function(el) {
+                let opt = el.options[el.selectedIndex];
+                let price = opt.getAttribute('data-price') || 0;
+                let unit = opt.getAttribute('data-unit') || '';
+                let row = el.parentElement;
+                row.querySelector('.item-price').value = price;
+                let badge = row.querySelector('.unit-badge');
+                if(unit) { badge.innerText = unit; badge.style.display='inline-block'; } 
+                else { badge.style.display='none'; }
+                calcTotal();
+            }
+
+            window.removeRow = function(el) { el.parentElement.remove(); calcTotal(); }
+
+            window.calcTotal = function() {
+                let total = 0;
+                document.querySelectorAll('#itemContainer .form-grid-sci').forEach(row => {
+                    let q = parseFloat(row.querySelector('.item-qty').value) || 0;
+                    let p = parseFloat(row.querySelector('.item-price').value) || 0;
+                    total += q * p;
+                });
+                document.getElementById('liveTotal').innerText = formatMoney(total);
+            }
+
+            function submitJob() {
+                let title = document.getElementById('jobTitle').value;
+                let internalNote = document.getElementById('jobInternalNote').value;
+                if(!title) return showToast('กรุณากรอกหัวข้อชื่องาน', 'error');
+                
+                let items = []; let subtotal = 0; let valid = true;
+                document.querySelectorAll('#itemContainer .form-grid-sci').forEach(row => {
+                    let sel = row.querySelector('.item-select');
+                    if(!sel.value) { valid = false; return; }
+                    let svcId = parseInt(sel.value);
+                    let svcObj = services.find(s=>s.id===svcId) || {name: sel.options[sel.selectedIndex].text};
+                    let n = svcObj.name;
+                    let q = parseFloat(row.querySelector('.item-qty').value);
+                    let p = parseFloat(row.querySelector('.item-price').value);
+                    items.push({serviceId: svcId, name:n, qty:q, price:p});
+                    subtotal += q*p;
+                });
+
+                if(!valid || items.length === 0) return showToast('กรุณาระบุรายการให้ครบถ้วน', 'error');
+
+                let email = document.getElementById('searchEmail').value;
+                let u = databaseUsers.find(x => x.email === email);
+                let defAddr = u.addresses.find(a => a.default) || u.addresses[0];
+
+                // [DEV NOTE] Replace with API Call: POST /api/jobs
+                jobs.push({
+                    id: 'JOB-' + Date.now().toString().substr(-6),
+                    jobTitle: title,
+                    custEmail: email,
+                    internalNote: internalNote,
+                    custName: defAddr ? defAddr.taxName : u.name,
+                    tax: defAddr ? defAddr.taxId : '-',
+                    sci: currentUser.name,
+                    date: new Date().toLocaleDateString('th-TH'),
+                    status: 'prelim',
+                    total: subtotal,
+                    items: items,
+                    quoteReady: false,
+                    invoiceReady: false, // Default false until confirmed
+                    resultLink: null
+                });
+                saveData();
+                showToast('สร้างใบงานสำเร็จ!', 'success');
+                loadScientistView();
+            }
+
+            // ==========================================
+            // 👤 ข้อมูลลูกค้าและที่อยู่ (CUSTOMER PROFILE & ADDRESS)
+            // ==========================================
+            function loadProfileView() {
+                document.getElementById('pageTitle').innerText = 'ข้อมูลส่วนตัว (Profile)';
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="card" style="max-width:700px; margin:0 auto;">
+                        <h3><i class="fa-solid fa-user-pen" style="color:var(--primary);"></i> แก้ไขข้อมูลผู้ใช้งาน</h3>
+                        <div class="form-group" style="margin-bottom:20px;">
+                            <label style="font-weight:600; margin-bottom:8px; display:block;">ชื่อ-นามสกุล (สำหรับติดต่อ)</label>
+                            <input type="text" id="pf_name" class="form-control" value="${currentUser.name}">
+                        </div>
+                        <div class="form-group" style="margin-bottom:20px;">
+                            <label style="font-weight:600; margin-bottom:8px; display:block;">เบอร์โทรศัพท์</label>
+                            <input type="text" id="pf_phone" class="form-control" value="${currentUser.phone}">
+                        </div>
+                        <div class="form-group" style="margin-bottom:30px;">
+                            <label style="font-weight:600; margin-bottom:8px; display:block;">อีเมล (Email) <span style="color:#ef4444; font-size:0.8rem; font-weight:400;">*แก้ไขไม่ได้</span></label>
+                            <input type="text" class="form-control" value="${currentUser.email}" readonly>
+                        </div>
+                        <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="saveProfile()">บันทึกข้อมูล</button>
+                    </div>`;
+            }
+            function saveProfile() {
+                currentUser.name = document.getElementById('pf_name').value;
+                currentUser.phone = document.getElementById('pf_phone').value;
+                const idx = databaseUsers.findIndex(u => u.email === currentUser.email);
+                if(idx !== -1) databaseUsers[idx] = currentUser;
+                saveData(); showToast('บันทึกข้อมูลเรียบร้อย', 'success'); document.getElementById('userName').innerText = currentUser.name;
+            }
+
+            function loadAddressView() {
+                document.getElementById('pageTitle').innerText = 'ที่อยู่สำหรับใบเสร็จ';
+                databaseUsers = JSON.parse(localStorage.getItem('kclab_users'));
+                currentUser = databaseUsers.find(u => u.email === userEmail);
+                
+                let html = `<div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:none;">
+                        <h3 style="margin:0;"><i class="fa-solid fa-file-invoice-dollar" style="color:var(--primary);"></i> ข้อมูลผู้เสียภาษี</h3>
+                        <button class="btn btn-primary" onclick="showAddAddrForm()">+ เพิ่มข้อมูลใหม่</button>
+                    </div>
+                    <div id="addrList">`;
+
+                currentUser.addresses = currentUser.addresses.map(a => {
+                    if(typeof a.taxName === 'undefined') return { id: a.id, default: a.default, taxName: currentUser.name, taxId: '-', branch: 'สำนักงานใหญ่', addrDetail: a.text, subDistrict:'-', district:'-', province:'-', zip:'-' };
+                    return a;
+                });
+
+                currentUser.addresses.forEach(a => {
+                    html += `
+                        <div class="addr-card ${a.default?'active':''}" onclick="setAddr(${a.id})">
+                            <div class="addr-tag ${a.default?'default':''}">${a.default?'ค่าเริ่มต้น (Default)':'เลือกใช้'}</div>
+                            <div class="addr-name">${a.taxName}</div>
+                            <div class="addr-detail">${a.addrDetail} ${a.subDistrict} ${a.district} ${a.province} ${a.zip}</div>
+                            <div class="addr-tax"><i class="fa-solid fa-id-card"></i> ${a.taxId} (${a.branch})</div>
+                        </div>`;
+                });
+                html += `</div></div>`;
+
+                html += `
+                <div id="newAddrForm" class="card" style="display:none; border:2px solid var(--primary); animation: slideIn 0.3s ease;">
+                    <h3 style="color:var(--primary); margin-top:0;">เพิ่มข้อมูลใบกำกับภาษีใหม่</h3>
+                    <div class="form-grid-2">
+                        <div><label style="font-weight:600; display:block; margin-bottom:5px;">ชื่อผู้เสียภาษี / ชื่อบริษัท</label><input type="text" id="na_name" class="form-control"></div>
+                        <div><label style="font-weight:600; display:block; margin-bottom:5px;">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label><input type="text" id="na_tax" class="form-control" maxlength="13"></div>
+                    </div>
+                    <div style="margin:15px 0;">
+                        <label style="font-weight:600; display:block; margin-bottom:5px;">สาขา</label>
+                        <div style="display:flex; gap:20px; align-items:center;">
+                            <label style="cursor:pointer; display:flex; align-items:center; gap:5px;"><input type="radio" name="na_branch_type" value="HQ" checked onchange="toggleBranchInput(false)"> สำนักงานใหญ่</label>
+                            <label style="cursor:pointer; display:flex; align-items:center; gap:5px;"><input type="radio" name="na_branch_type" value="BR" onchange="toggleBranchInput(true)"> สาขาที่...</label>
+                            <input type="text" id="na_branch_code" class="form-control" style="width:100px; display:none;" placeholder="00001">
+                        </div>
+                    </div>
+                    <div style="margin-bottom:15px;"><label style="font-weight:600; display:block; margin-bottom:5px;">ที่อยู่ (เลขที่, อาคาร, ชั้น, ซอย, ถนน)</label><input type="text" id="na_addr" class="form-control"></div>
+                    <div class="form-grid-2" style="margin-bottom:15px;">
+                        <div><label style="font-weight:600; display:block; margin-bottom:5px;">แขวง / ตำบล</label><input type="text" id="na_sub" class="form-control"></div>
+                        <div><label style="font-weight:600; display:block; margin-bottom:5px;">เขต / อำเภอ</label><input type="text" id="na_dist" class="form-control"></div>
+                        <div><label style="font-weight:600; display:block; margin-bottom:5px;">จังหวัด</label><input type="text" id="na_prov" class="form-control"></div>
+                        <div><label style="font-weight:600; display:block; margin-bottom:5px;">รหัสไปรษณีย์</label><input type="text" id="na_zip" class="form-control"></div>
+                    </div>
+                    <div style="margin-top:25px; text-align:right;">
+                        <button class="btn btn-secondary" onclick="document.getElementById('newAddrForm').style.display='none'">ยกเลิก</button>
+                        <button class="btn btn-success" onclick="saveNewAddress()">บันทึกข้อมูล</button>
+                    </div>
+                </div>`;
+                document.getElementById('mainContent').innerHTML = html;
+            }
+            function showAddAddrForm() { document.getElementById('newAddrForm').style.display='block'; document.getElementById('newAddrForm').scrollIntoView({behavior:'smooth'}); }
+            function toggleBranchInput(show) { document.getElementById('na_branch_code').style.display = show ? 'block' : 'none'; }
+            function saveNewAddress() {
+                const name = document.getElementById('na_name').value;
+                const tax = document.getElementById('na_tax').value;
+                const addr = document.getElementById('na_addr').value;
+                if(!name || !tax || !addr) return showToast('กรุณากรอกข้อมูลสำคัญให้ครบ', 'error');
+                const isHQ = document.querySelector('input[name="na_branch_type"]:checked').value === 'HQ';
+                const branch = isHQ ? 'สำนักงานใหญ่' : 'สาขาที่ ' + document.getElementById('na_branch_code').value;
+                currentUser.addresses.push({
+                    id: Date.now(), default: false, taxName: name, taxId: tax, branch, addrDetail: addr,
+                    subDistrict: document.getElementById('na_sub').value, district: document.getElementById('na_dist').value,
+                    province: document.getElementById('na_prov').value, zip: document.getElementById('na_zip').value
+                });
+                const idx = databaseUsers.findIndex(u => u.email === currentUser.email);
+                if(idx !== -1) databaseUsers[idx] = currentUser;
+                saveData(); loadAddressView(); showToast('เพิ่มที่อยู่เรียบร้อย', 'success');
+            }
+            function setAddr(id) {
+                currentUser.addresses.forEach(a => a.default = (a.id === id));
+                const idx = databaseUsers.findIndex(u => u.email === currentUser.email);
+                if(idx !== -1) databaseUsers[idx] = currentUser;
+                saveData(); loadAddressView();
+            }
+
+            // ==========================================
+            // 📊 การตั้งค่าผู้ดูแลระบบ (ADMIN SETTINGS)
+            // ==========================================
+            function loadAdminServices() {
+                document.getElementById('pageTitle').innerText = 'ตั้งค่ารายการบริการ';
+                // Group centers into external-available and internal-only based on kclab_tools.serviceType
+                const tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                const normalize = s => (s||'').toString().trim().toLowerCase();
+                const hasExternalFor = (center) => {
+                    const dn = normalize(center);
+                    return tools.some(t => {
+                        if(!(t && (t.serviceType === 'both' || t.serviceType === 'external'))) return false;
+                        let tc = t.dept || t.department || t.center || t.lab || t.faculty || t.location || '';
+                        if(typeof tc === 'object' && tc) tc = tc.name || tc.center || tc.label || '';
+                        const tnorm = normalize(tc);
+                        return tnorm === dn || (tnorm && dn && (tnorm.includes(dn) || dn.includes(tnorm)));
+                    });
+                };
+
+                const extCenters = [];
+                const intCenters = [];
+                labCenters.forEach(center => {
+                    if(hasExternalFor(center)) extCenters.push(center);
+                    else intCenters.push(center);
+                });
+
+                let tabsHtml = `<div class="tabs">`;
+                if(extCenters.length) {
+                    tabsHtml += `<div style="width:100%; font-size:0.75rem; color:#64748b; margin:6px 0;">ศูนย์ที่ให้บริการภายนอก</div>`;
+                    extCenters.forEach(center => {
+                        let active = (center === currentAdminTab) ? 'active' : '';
+                        tabsHtml += `<button class="tab-btn ${active}" onclick="switchAdminServiceTab('${center}')">${center}</button>`;
+                    });
+                }
+                if(intCenters.length) {
+                    tabsHtml += `<div style="width:100%; font-size:0.75rem; color:#94a3b8; margin:8px 0 0 0;">ศูนย์สำหรับใช้งานภายในเท่านั้น</div>`;
+                    intCenters.forEach(center => {
+                        let active = (center === currentAdminTab) ? 'active' : ''; 
+                        tabsHtml += `<button class="tab-btn ${active}" onclick="switchAdminServiceTab('${center}')" style="opacity:0.6;">${center}</button>`;
+                    });
+                }
+                tabsHtml += `</div>`;
+                let filtered = services.filter(s => s.center === currentAdminTab);
+                let rows = '';
+                const allTools = JSON.parse(localStorage.getItem('kclab_tools')) || [];
+                filtered.forEach(s => {
+                    const tool = allTools.find(t=>t.id===s.linkedTool);
+                    const toolLabel = tool ? `${tool.name}` : '-';
+                    rows += `<tr><td><div style="font-weight:500;">${s.name}</div></td><td>${formatMoney(s.price)}</td><td>${formatMoney(s.cost||0)}</td><td><span class="badge badge-info">${s.unit}</span></td><td>${toolLabel}</td><td><button class="btn btn-secondary btn-sm" onclick="popupAddService(${s.id})"><i class="fa-solid fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="deleteService(${s.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+                });
+                if(!rows) rows = `<tr><td colspan="6" style="text-align:center; padding:30px; color:#999;">-- ไม่มีรายการในศูนย์นี้ --</td></tr>`;
+
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:15px; align-items:center; border-bottom:none;">
+                            <h3 style="margin:0;"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> จัดการบริการ</h3>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button class="btn btn-secondary" onclick="exportServicesByCenterCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                                <button class="btn btn-primary" onclick="popupAddService()">+ เพิ่มบริการใหม่</button>
+                            </div>
+                        </div>
+                        ${tabsHtml}
+                        <div class="table-container"><table class="table"><thead><tr><th>ชื่อรายการ</th><th>ราคามาตรฐาน</th><th>ต้นทุน</th><th>หน่วยนับ</th><th>เครื่องมือที่เกี่ยวข้อง</th><th>จัดการ</th></tr></thead><tbody>${rows}</tbody></table></div>
+                    </div>`;
+            }
+            window.switchAdminServiceTab = function(c) { currentAdminTab = c; loadAdminServices(); }
+            window.popupAddService = function(editId=null) {
+                // create modal form for add/edit service including cascading selectors for Linked Tool
+                const modal = document.createElement('div');
+                modal.className = 'modal-overlay';
+                modal.style.display = 'flex';
+                modal.id = 'serviceModal';
+                let svc = { id: null, center: currentAdminTab, name: '', price:'', unit:'', linkedTool: null };
+                if(editId) {
+                    const found = services.find(s=>s.id===editId);
+                    if(found) svc = Object.assign({}, found);
+                }
+                modal.innerHTML = `
+                    <div class="modal-card" style="max-width:700px;">
+                        <div class="modal-header"><h3 style="margin:0; color:var(--primary);">${editId? 'แก้ไขบริการ':'เพิ่มบริการใหม่'}</h3><i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="closeServiceModal()"></i></div>
+                        <div class="modal-body">
+                            <div style="margin-bottom:12px;"><label style="display:block; font-weight:600;">ศูนย์</label><input id="svc_center" class="form-control" value="${svc.center}" readonly></div>
+                            <div style="margin-bottom:12px;"><label style="display:block; font-weight:600;">ชื่อรายการ</label><input id="svc_name" class="form-control" value="${svc.name}"></div>
+                            <div style="display:flex; gap:12px; margin-bottom:12px;">
+                                <div style="flex:1;">
+                                    <label style="display:block; font-weight:600;">ราคามาตรฐาน</label>
+                                    <input id="svc_price" class="form-control" value="${svc.price}">
+                                </div>
+                                <div style="width:140px;">
+                                    <label style="display:block; font-weight:600;">ต้นทุน (Cost)</label>
+                                    <input id="svc_cost" class="form-control" value="${svc.cost||''}">
+                                </div>
+                                <div style="width:120px;">
+                                    <label style="display:block; font-weight:600;">หน่วยนับ</label>
+                                    <input id="svc_unit" class="form-control" value="${svc.unit}">
+                                </div>
+                            </div>
+                            <div style="margin-bottom:12px;"><label style="display:block; font-weight:600;">เครื่องมือที่เกี่ยวข้อง (Linked Tool)</label>
+                                <div id="svc_tool_container" style="display:flex; gap:8px; align-items:center;">
+                                    <select id="svc_faculty" class="form-control" style="width:40%;"></select>
+                                    <select id="svc_department" class="form-control" style="width:40%;"></select>
+                                    <select id="svc_tool" class="form-control" style="width:20%;"><option value="">-- ไม่เชื่อมโยง --</option></select>
+                                </div>
+                                <div style="font-size:0.85rem; color:#64748b; margin-top:6px;">เลือกตามลำดับ: คณะ → ศูนย์/ภาควิชา → เครื่องมือ</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeServiceModal()">ยกเลิก</button><button class="btn btn-primary" onclick="saveServiceFromModal(${editId||'null'})">บันทึก</button></div>
+                    </div>`;
+                document.body.appendChild(modal);
+
+                // Initialize cascading selectors using kclab_org and kclab_tools in localStorage
+                try {
+                    const orgRaw = localStorage.getItem('kclab_org');
+                    const tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                    const allFacs = parseKclabOrg(orgRaw).map(f=>({ name: f.name, departments: f.centers || [] }));
+                    const extFacs = filterFacultiesByExternalTools(allFacs, tools);
+                    let faculties = extFacs.length ? extFacs : allFacs;
+                    // If no faculties found in kclab_org, show placeholder and stop (admin should configure kclab_org)
+                    if(faculties.length === 0) {
+                        const $fac = document.getElementById('svc_faculty');
+                        const $dep = document.getElementById('svc_department');
+                        const $tool = document.getElementById('svc_tool');
+                        $fac.innerHTML = '<option value="">-- ไม่มีข้อมูล (โปรดตั้งค่า kclab_org) --</option>';
+                        $dep.innerHTML = '<option value="">-- ไม่มีข้อมูล --</option>';
+                        $tool.innerHTML = '<option value="">-- ไม่เชื่อมโยง --</option>';
+                        return;
+                    }
+
+                    const $fac = document.getElementById('svc_faculty');
+                    const $dep = document.getElementById('svc_department');
+                    const $tool = document.getElementById('svc_tool');
+
+                    // Populate faculty select
+                    $fac.innerHTML = faculties.map((f,idx) => `<option value="${idx}">${f.name}</option>`).join('');
+
+                    function populateDepartments(facIdx) {
+                        const deps = faculties[facIdx].departments || [];
+                        $dep.innerHTML = deps.length ? deps.map(d=>`<option value="${d}">${d}</option>`).join('') : '<option value="">-- ไม่มีข้อมูล --</option>';
+                        populateTools($dep.value);
+                    }
+
+                    function normalizeKey(s){ return (s||'').toString().trim().toLowerCase(); }
+                    function populateTools(departmentName) {
+                        const dn = normalizeKey(departmentName);
+                        const opts = ['<option value="">-- ไม่เชื่อมโยง --</option>'];
+                        // only include tools that are usable externally or both
+                        const availableTools = tools.filter(t => (t.serviceType === 'both' || t.serviceType === 'external'));
+                        // helper to extract center/faculty/department string from tool record
+                        const toolCenter = (t)=> {
+                            if(!t) return '';
+                            if(t.dept) return t.dept;
+                            if(t.department) return t.department;
+                            if(t.center) return (typeof t.center === 'string') ? t.center : (t.center.name||t.center.center||t.center.label||'');
+                            if(t.lab) return t.lab;
+                            if(t.faculty) return t.faculty;
+                            if(t.location) return t.location;
+                            return '';
+                        };
+                        const toolLabel = (t) => {
+                            const c = toolCenter(t) || '';
+                            const fac = t.faculty ? (t.faculty + (c ? (' / ' + c) : '')) : c;
+                            return fac ? `${t.name} (${fac})` : `${t.name}`;
+                        };
+
+                        // exact normalized match first (match dept preferred, then faculty/location)
+                        availableTools.filter(t => {
+                            const tc = normalizeKey(toolCenter(t));
+                            return tc === dn || (t.faculty && normalizeKey(t.faculty) === dn);
+                        }).forEach(t => opts.push(`<option value="${t.id}" data-center="${(toolCenter(t)||'').replace(/"/g,'')}">${toolLabel(t)}</option>`));
+
+                        // fallback: contains or reverse-contains
+                        if(opts.length === 1) {
+                            availableTools.filter(t => {
+                                const tc = normalizeKey(toolCenter(t));
+                                return (tc && tc.includes(dn)) || (dn && dn.includes(tc)) || (t.faculty && normalizeKey(t.faculty).includes(dn));
+                            }).forEach(t => opts.push(`<option value="${t.id}" data-center="${(toolCenter(t)||'').replace(/"/g,'')}">${toolLabel(t)}</option>`));
+                        }
+                        $tool.innerHTML = opts.join('');
+                    }
+
+                    $fac.addEventListener('change', function(){ populateDepartments(parseInt(this.value)); });
+                    $dep.addEventListener('change', function(){ populateTools(this.value); });
+
+                    // Preselect based on svc.linkedTool if present
+                    if(svc.linkedTool) {
+                        const linked = tools.find(t=>t.id===svc.linkedTool);
+                        if(linked) {
+                            // find faculty by normalized center match
+                            // determine linked tool's center/dept/faculty
+                            const linkedCenter = linked.dept || linked.department || linked.center || linked.lab || linked.faculty || linked.location || '';
+                            let facIdx = faculties.findIndex(f=> (f.departments||[]).some(d=> normalizeKey(d) === normalizeKey(linkedCenter)));
+                            if(facIdx === -1) {
+                                facIdx = faculties.findIndex(f=> (f.departments||[]).some(d=> normalizeKey(linkedCenter).includes(normalizeKey(d)) || normalizeKey(d).includes(normalizeKey(linkedCenter))));
+                            }
+                            if(facIdx === -1) facIdx = 0;
+                            $fac.value = facIdx;
+                            populateDepartments(facIdx);
+                            // ensure department select is updated
+                            $fac.dispatchEvent(new Event('change'));
+                            // pick department best match
+                            const depMatch = (faculties[facIdx].departments||[]).find(d=> normalizeKey(d) === normalizeKey(linkedCenter)) || (faculties[facIdx].departments||[]).find(d=> normalizeKey(d).includes(normalizeKey(linkedCenter))) || linkedCenter;
+                            $dep.value = depMatch;
+                            populateTools(depMatch);
+                            // only preselect if linked tool is allowed (external or both)
+                            if(linked.serviceType === 'both' || linked.serviceType === 'external') {
+                                $tool.value = linked.id;
+                            }
+                        }
+                    } else {
+                        $fac.selectedIndex = 0;
+                        populateDepartments(0);
+                    }
+                } catch(e) {
+                    console.error('Init cascading selectors failed', e);
+                }
+            }
+
+            function closeServiceModal(){ const m=document.getElementById('serviceModal'); if(m) m.remove(); }
+
+            function saveServiceFromModal(editId){
+                const name = document.getElementById('svc_name').value.trim();
+                const price = parseFloat(document.getElementById('svc_price').value) || 0;
+                const cost = parseFloat(document.getElementById('svc_cost').value) || 0;
+                const unit = document.getElementById('svc_unit').value.trim();
+                const linkedTool = document.getElementById('svc_tool').value ? parseInt(document.getElementById('svc_tool').value) : null;
+                // prefer selected department/center when available (admin may choose tool from different center)
+                const selDept = (document.getElementById('svc_department') && document.getElementById('svc_department').value) ? document.getElementById('svc_department').value : null;
+                const center = selDept || document.getElementById('svc_center').value;
+                if(!name) return showToast('กรุณากรอกชื่อรายการ', 'error');
+                if(editId) {
+                    const idx = services.findIndex(s=>s.id===editId);
+                    if(idx!==-1) { services[idx].name=name; services[idx].price=price; services[idx].cost=cost; services[idx].unit=unit; services[idx].linkedTool=linkedTool; services[idx].center = center; }
+                } else {
+                    services.push({ id: Date.now(), center, name, price, cost, unit, linkedTool });
+                    // ensure the center appears in the admin tabs and switch to it so the new item is visible
+                    if(center && !labCenters.includes(center)) labCenters.push(center);
+                    currentAdminTab = center;
+                    // persist center into kclab_org so it remains available across reloads
+                    try {
+                        const raw = localStorage.getItem('kclab_org');
+                        let obj = [];
+                        if(raw) {
+                            obj = JSON.parse(raw);
+                        }
+                        if(!Array.isArray(obj) || obj.length === 0) {
+                            // create a default faculty container
+                            obj = [{ faculty: 'อื่นๆ', centers: [center] }];
+                        } else {
+                            // append to first faculty if not present
+                            const first = obj[0];
+                            if(!first.centers) first.centers = [];
+                            if(!first.centers.includes(center)) first.centers.push(center);
+                        }
+                        localStorage.setItem('kclab_org', JSON.stringify(obj));
+                    } catch(e) { console.error('persist center failed', e); }
+                }
+                saveData(); closeServiceModal(); loadAdminServices(); showToast('บันทึกบริการเรียบร้อย: ' + name + ' (' + center + ')', 'success');
+            }
+            window.deleteService = function(id) { if(confirm("ยืนยันการลบ?")) { services = services.filter(s=>s.id!==id); saveData(); loadAdminServices(); } }
+
+            function loadAdminUsers() {
+                document.getElementById('pageTitle').innerText = 'จัดการสิทธิ์ผู้ใช้งาน';
+                let rows = '';
+                databaseUsers.forEach(u => {
+                    let roleColor = u.role==='admin'?'badge-danger':(u.role==='scientist'?'badge-warning':'badge-success');
+                    rows += `<tr><td><div style="font-weight:600;">${u.name}</div><div style="font-size:0.8rem; color:#888;">${u.email}</div></td><td><span class="badge ${roleColor}">${u.role}</span></td><td><button class="btn btn-outline btn-sm" onclick="editUserRole('${u.email}')"><i class="fa-solid fa-pen"></i></button></td></tr>`;
+                });
+                document.getElementById('mainContent').innerHTML = `<div class="card"><div style="display:flex; justify-content:space-between; margin-bottom:15px; border-bottom:none;"><h3 style="margin:0;"><i class="fa-solid fa-users" style="color:var(--primary);"></i> ผู้ใช้งาน</h3><div style="display:flex; gap:8px;"><button class="btn btn-secondary" onclick="exportUsersCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button><button class="btn btn-primary" onclick="popupAddUser()">+ เพิ่มเจ้าหน้าที่</button></div></div><div class="table-container"><table class="table"><thead><tr><th>ชื่อ / อีเมล</th><th>สิทธิ์</th><th>แก้ไข</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+            }
+            window.popupAddUser = function() {
+                try {
+                    const orgRaw = localStorage.getItem('kclab_org');
+                    const tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                    const allFacs = parseKclabOrg(orgRaw);
+                    const facs = filterFacultiesByExternalTools(allFacs, tools).length ? filterFacultiesByExternalTools(allFacs, tools) : allFacs;
+                    const $fac = document.getElementById('add_user_faculty');
+                    const $dep = document.getElementById('add_user_department');
+                    if($fac && $dep) {
+                        $fac.innerHTML = '<option value="">-- เลือกคณะ --</option>' + facs.map((f,i)=>`<option value="${i}">${f.name}</option>`).join('');
+                        $dep.innerHTML = '<option value="">-- เลือกหน่วยงาน --</option>';
+                        $fac.onchange = function(){
+                            const idx = parseInt(this.value);
+                            const deps = (facs[idx] && facs[idx].centers) ? facs[idx].centers : [];
+                            $dep.innerHTML = deps.length ? ('<option value="">-- เลือกหน่วยงาน --</option>' + deps.map(d=>`<option value="${d}">${d}</option>`).join('')) : '<option value="">-- ไม่มีข้อมูล --</option>';
+                        };
+                    }
+                } catch(e) { console.error('populate facs failed', e); }
+                document.getElementById('addUserModal').style.display = 'flex';
+            }
+
+            window.submitAddUserFromModal = function(){
+                const email = document.getElementById('add_user_email').value.trim();
+                const name = document.getElementById('add_user_name').value.trim();
+                const roleSel = document.getElementById('add_user_role').value;
+                const phone = document.getElementById('add_user_phone').value.trim() || '-';
+                const facultyIdx = document.getElementById('add_user_faculty').value;
+                const department = document.getElementById('add_user_department').value;
+                if(!email || !name) return showToast('กรุณากรอกชื่อและอีเมล', 'error');
+                if(databaseUsers.find(u=>u.email===email)) return showToast('มีอีเมลนี้แล้ว', 'error');
+                const newUser = { email, name, role: roleSel || 'scientist', phone, addresses: [] };
+                // store faculty/department in profile (non-breaking enhancement)
+                if(facultyIdx) {
+                    try {
+                        const facs = parseKclabOrg(localStorage.getItem('kclab_org'));
+                        const f = facs[parseInt(facultyIdx)];
+                        if(f) newUser.faculty = f.name;
+                    } catch(e){}
+                }
+                if(department) newUser.department = department;
+                databaseUsers.push(newUser);
+                saveData(); closeModal('addUserModal'); loadAdminUsers(); showToast('เพิ่มเจ้าหน้าที่เรียบร้อย', 'success');
+            }
+            window.editUserRole = function(email) {
+                const u = databaseUsers.find(x=>x.email===email);
+                if(!u) return showToast('ไม่พบผู้ใช้งาน', 'error');
+                // populate modal
+                document.getElementById('edit_user_name').innerText = u.name;
+                document.getElementById('edit_user_email').innerText = u.email;
+                document.getElementById('edit_user_role').value = u.role || 'scientist';
+                document.getElementById('edit_user_phone').value = u.phone || '';
+                document.getElementById('edit_user_faculty').innerText = u.faculty || '-';
+                document.getElementById('edit_user_department').innerText = u.department || '-';
+                document.getElementById('edit_user_save').dataset.email = u.email;
+                document.getElementById('editUserModal').style.display = 'flex';
+            }
+
+            window.submitEditUserFromModal = function(btn){
+                const email = btn.dataset.email;
+                const u = databaseUsers.find(x=>x.email===email);
+                if(!u) return showToast('ไม่พบผู้ใช้งาน', 'error');
+                const newRole = document.getElementById('edit_user_role').value;
+                const newPhone = document.getElementById('edit_user_phone').value.trim() || '-';
+                u.role = newRole; u.phone = newPhone;
+                saveData(); closeModal('editUserModal'); loadAdminUsers(); showToast('บันทึกสิทธิ์เรียบร้อย', 'success');
+            }
+            
+
+            // ==========================================
+            // 📌 การแสดงผลตามสิทธิ์ (VIEW LOGIC: Customer, History, Admin)
+            // ==========================================
+            // Improved customer view with search, status tabs and highlights
+            window.customerStatusFilter = '';
+            function loadCustomerView() {
+                document.getElementById('pageTitle').innerText = 'รายการของฉัน';
+                // Build center options
+                const centers = Array.from(new Set(services.map(s=>s.center))).filter(Boolean);
+                const centerOpts = ['<option value="">ทุกศูนย์</option>'].concat(centers.map(c=>`<option value="${c}">${c}</option>`)).join('');
+
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h3 style="margin:0;"><i class="fa-solid fa-list-check" style="color:var(--primary);"></i> รายการงานทั้งหมด</h3>
+                            <div class="customer-filter-bar">
+                                <div class="customer-search"><input id="cust_search" class="form-control" placeholder="ค้นหา Job no. / ชื่อโครงการ" oninput="renderCustomerJobs()"></div>
+                                <div style="width:220px;"><select id="cust_center_filter" class="form-control" onchange="renderCustomerJobs()">${centerOpts}</select></div>
+                            </div>
+                        </div>
+                        <div class="status-tabs" id="cust_status_tabs">
+                            <div class="status-tab active" data-key="" onclick="setCustomerStatusFilter('')">ทั้งหมด <span class="small-badge">(<span id="count_all">0</span>)</span></div>
+                            <div class="status-tab" data-key="inprogress" onclick="setCustomerStatusFilter('inprogress')">กำลังดำเนินการ <span class="small-badge">(<span id="count_inprogress">0</span>)</span></div>
+                            <div class="status-tab" data-key="wait_pay" onclick="setCustomerStatusFilter('wait_pay')">รอชำระ <span class="small-badge">(<span id="count_wait_pay">0</span>)</span></div>
+                            <div class="status-tab" data-key="paid" onclick="setCustomerStatusFilter('paid')">ชำระแล้ว <span class="small-badge">(<span id="count_paid">0</span>)</span></div>
+                            <div class="status-tab" data-key="completed" onclick="setCustomerStatusFilter('completed')">เสร็จสมบูรณ์ <span class="small-badge">(<span id="count_completed">0</span>)</span></div>
+                            <div class="status-tab" data-key="rejected" onclick="setCustomerStatusFilter('rejected')">ยกเลิก <span class="small-badge">(<span id="count_rejected">0</span>)</span></div>
+                        </div>
+                        <div id="cust_table_container" class="table-container"><table class="table"><thead><tr><th>Job No.</th><th>สถานะงาน</th><th>สถานะเอกสาร</th><th>ยอดเงิน</th><th>จัดการ</th></tr></thead><tbody id="cust_table_body"></tbody></table></div>
+                    </div>`;
+                // initial render
+                customerStatusFilter = '';
+                renderCustomerJobs();
+            }
+
+            function setCustomerStatusFilter(key){
+                const tabs = document.querySelectorAll('#cust_status_tabs .status-tab');
+                tabs.forEach(t=>t.classList.toggle('active', t.dataset.key===key));
+                window.customerStatusFilter = key;
+                renderCustomerJobs();
+            }
+
+            function renderCustomerJobs(){
+                const search = (document.getElementById('cust_search') && document.getElementById('cust_search').value || '').toLowerCase();
+                const centerFilter = (document.getElementById('cust_center_filter') && document.getElementById('cust_center_filter').value) || '';
+                const statusKey = window.customerStatusFilter || '';
+                let myJobs = jobs.filter(j => j.custEmail === currentUser.email);
+
+                // apply center filter
+                if(centerFilter) {
+                    myJobs = myJobs.filter(j => {
+                        if(!j.items || j.items.length===0) return false;
+                        const first = j.items[0];
+                        if(first.serviceId) {
+                            const s = services.find(x=>x.id===first.serviceId);
+                            return s && s.center === centerFilter;
+                        }
+                        return false;
+                    });
+                }
+
+                // apply status key
+                if(statusKey === 'inprogress') {
+                    const inStat = ['prelim','wait_docs','wait_quote','wait_invoice','wait_pay'];
+                    myJobs = myJobs.filter(j=> inStat.includes(j.status));
+                } else if(statusKey) {
+                    myJobs = myJobs.filter(j=> j.status === statusKey);
+                }
+
+                // apply search
+                if(search) {
+                    myJobs = myJobs.filter(j => (j.id||'').toLowerCase().includes(search) || (j.jobTitle||'').toLowerCase().includes(search) || (j.custName||'').toLowerCase().includes(search));
+                }
+
+                // counts for tabs
+                const counts = {
+                    all: jobs.filter(j=> j.custEmail===currentUser.email).length,
+                    inprogress: jobs.filter(j=> j.custEmail===currentUser.email && ['prelim','wait_docs','wait_quote','wait_invoice','wait_pay'].includes(j.status)).length,
+                    wait_pay: jobs.filter(j=> j.custEmail===currentUser.email && j.status==='wait_pay').length,
+                    paid: jobs.filter(j=> j.custEmail===currentUser.email && j.status==='paid').length,
+                    completed: jobs.filter(j=> j.custEmail===currentUser.email && (j.status==='completed' || j.status==='pending_pickup')).length,
+                    rejected: jobs.filter(j=> j.custEmail===currentUser.email && j.status==='rejected').length
+                };
+                document.getElementById('count_all').innerText = counts.all;
+                document.getElementById('count_inprogress').innerText = counts.inprogress;
+                document.getElementById('count_wait_pay').innerText = counts.wait_pay;
+                document.getElementById('count_paid').innerText = counts.paid;
+                document.getElementById('count_completed').innerText = counts.completed;
+                document.getElementById('count_rejected').innerText = counts.rejected;
+
+                // sort by date desc (fallback to insertion order)
+                myJobs.sort((a,b)=> (b.date||'').localeCompare(a.date||''));
+
+                const tbody = document.getElementById('cust_table_body');
+                tbody.innerHTML = '';
+                myJobs.forEach(j => {
+                    const statusBadge = renderStatusBadge(j.status);
+                    // doc status
+                    let docStatus = '<span class="doc-status-none">-</span>';
+                    if(j.status === 'wait_docs') docStatus = '<span class="doc-status-wait"><i class="fa-regular fa-clock"></i> รอเอกสาร (Quote+Inv)</span>';
+                    else if(j.status === 'wait_quote') docStatus = j.quoteReady ? '<span class="doc-status-ready"><i class="fa-solid fa-check"></i> ใบเสนอราคาพร้อม</span>' : '<span class="doc-status-wait"><i class="fa-regular fa-clock"></i> รอใบเสนอราคา</span>';
+                    else if(j.status === 'wait_invoice') docStatus = j.quoteReady ? '<span class="doc-status-ready"><i class="fa-solid fa-check"></i> ใบเสนอราคาพร้อม</span>' : '<span class="doc-status-wait"><i class="fa-regular fa-clock"></i> รอใบเสนอราคา</span>';
+                    else if(j.status === 'wait_pay') docStatus = j.invoiceReady ? '<span class="doc-status-ready"><i class="fa-solid fa-file-invoice-dollar"></i> ใบแจ้งหนี้พร้อม</span>' : (j.quoteReady? '<span class="doc-status-ready"><i class="fa-solid fa-check"></i> ใบเสนอราคาพร้อม</span>' : '<span class="doc-status-wait"><i class="fa-regular fa-clock"></i> รอเอกสาร</span>');
+                    else if(j.status === 'paid') docStatus = '<span class="doc-status-wait"><i class="fa-regular fa-clock"></i> รอใบเสร็จ</span>';
+                    else if(j.status === 'pending_pickup') docStatus = '<span class="doc-status-ready" style="color:#7e22ce;"><i class="fa-solid fa-building-circle-check"></i> รอรับเอกสาร</span>';
+                    else if(j.status === 'completed') docStatus = '<span class="doc-status-ready"><i class="fa-solid fa-check"></i> ใบเสร็จรับเงิน</span>';
+
+                    let btns = `<button class="btn btn-secondary btn-sm" onclick="openDocument('${j.id}', 'detail')">รายละเอียด</button> `;
+                    if(j.status==='prelim') btns += `<button class="btn btn-primary btn-sm" onclick="confirmJob('${j.id}')">ยืนยัน</button>`;
+                    if(j.status==='wait_pay') btns += `<button class="btn btn-info btn-sm" onclick="openPayment('${j.id}')">ชำระเงิน</button>`;
+                    if(j.status==='wait_invoice' && j.invoiceReady) btns += `<button class="btn btn-info btn-sm" onclick="openPayment('${j.id}')">ชำระเงิน</button>`;
+                    if(j.quoteReady) btns += ` <button class="btn btn-secondary btn-sm" onclick="openDocument('${j.id}', 'quote')"><i class="fa-solid fa-file-pdf"></i> Quote</button>`;
+                    if(j.invoiceReady) btns += ` <button class="btn btn-orange btn-sm" onclick="openDocument('${j.id}', 'invoice')"><i class="fa-solid fa-file-invoice"></i> Invoice</button>`;
+                    if(j.resultLink) btns += ` <button class="btn btn-purple btn-sm" onclick="alert('Download')"><i class="fa-solid fa-flask"></i> ผล</button>`;
+                    if(j.status==='completed' || j.status==='pending_pickup') btns += ` <button class="btn btn-success btn-sm" onclick="showPickupInfo('${j.id}')"><i class="fa-solid fa-location-dot"></i> จุดรับใบเสร็จ</button>`;
+                    if(j.status !== 'paid' && j.status !== 'pending_pickup' && j.status !== 'completed' && j.status !== 'rejected') btns += ` <button class="btn btn-danger btn-sm" onclick="rejectJob('${j.id}')">ยกเลิก</button>`;
+
+                    // row highlight class
+                    let rowClass = '';
+                    if(['prelim','wait_docs','wait_quote','wait_invoice','wait_pay'].includes(j.status)) rowClass = 'row-inprogress';
+                    else if(j.status === 'wait_invoice') rowClass = 'row-wait';
+                    else if(j.status === 'paid') rowClass = 'row-paid';
+                    else if(j.status === 'rejected') rowClass = 'row-wait';
+
+                    const tr = document.createElement('tr'); if(rowClass) tr.className = rowClass;
+                    tr.innerHTML = `<td><strong>${j.id}</strong><div style="font-size:0.85rem; color:#666;">${j.jobTitle}</div></td><td>${statusBadge}</td><td>${docStatus}</td><td>${formatMoney(j.total)}</td><td>${btns}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+            
+            function showPickupInfo(id) {
+                let j = jobs.find(x => x.id === id);
+                let centerName = "ศูนย์เครื่องมือวิทยาศาสตร์กลาง (KCLAB)";
+                if(j.items && j.items.length>0) {
+                    let first = j.items[0];
+                    if(first.serviceId) {
+                        let serviceObj = services.find(s => s.id === first.serviceId);
+                        if(serviceObj) centerName = serviceObj.center;
+                    } else if(first.name) {
+                        let serviceObj = services.find(s => s.name === first.name);
+                        if(serviceObj) centerName = serviceObj.center;
+                    }
+                }
+                document.getElementById('pickup_center').innerText = centerName;
+                document.getElementById('pickupModal').style.display = 'flex';
+            }
+
+            function loadScientistHistory() {
+                document.getElementById('pageTitle').innerText = 'ประวัติงานที่ส่งแล้ว';
+                let rows = '';
+                jobs.filter(j=>j.sci===currentUser.name).forEach(j => {
+                    let uploadBtn = (j.status==='paid'||j.status==='completed'||j.status==='pending_pickup') ? `<button class="btn btn-purple btn-sm" onclick="uploadResult('${j.id}')"><i class="fa-solid fa-upload"></i> ส่งผล</button>` : '';
+                    
+                    // Document Status
+                    let docSt = '<span class="badge">รอตรวจสอบ</span>';
+                    if(j.status==='wait_docs') docSt = '<span class="badge badge-warning">รอออกเอกสาร</span>';
+                    else if(j.quoteReady && !j.invoiceReady) docSt = '<span class="badge badge-info">Quote พร้อม</span>';
+                    else if(j.invoiceReady) docSt = '<span class="badge badge-primary">Invoice พร้อม</span>';
+                    else if(j.status==='rejected') docSt = '<span class="badge badge-danger">ยกเลิก</span>';
+
+                    // Payment Status
+                    let paySt = (j.status==='paid' || j.status==='pending_pickup' || j.status==='completed') ? '<span class="badge badge-success">ชำระแล้ว</span>' : ((j.status==='rejected') ? '<span class="badge">ยกเลิก</span>' : '<span class="badge badge-warning">รอชำระ</span>');
+
+                    // Receipt Status
+                    let receiptSt = '<span style="color:#ccc;">-</span>';
+                    if(j.status === 'paid') receiptSt = '<span class="badge badge-info">รอออกใบเสร็จ</span>';
+                    else if(j.status === 'pending_pickup') receiptSt = '<span class="badge badge-purple" style="background:#8b5cf6; color:white; box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.3);">รอรับใบเสร็จ (ส่วนกลาง)</span>';
+                    else if(j.status === 'completed') receiptSt = '<span class="badge badge-success">รับแล้ว</span>';
+
+                    rows += `<tr><td>${j.id}<br><small>${j.jobTitle}</small></td><td>${j.custName}</td><td>${docSt}</td><td>${paySt}</td><td>${receiptSt}</td><td><button class="btn btn-secondary btn-sm" onclick="openDocument('${j.id}', 'detail')"><i class="fa-solid fa-eye"></i> ดู</button> ${uploadBtn} <button class="btn btn-secondary btn-sm" onclick="duplicateJob('${j.id}')">ทำซ้ำ</button></td></tr>`;
+                });
+                document.getElementById('mainContent').innerHTML = `<div class="card"><h3>ประวัติงาน</h3><div class="table-container"><table class="table"><thead><tr><th>Job</th><th>ลูกค้า</th><th>สถานะเอกสาร</th><th>การเงิน</th><th>สถานะใบเสร็จ</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+            }
+
+            function loadAdminView() {
+                document.getElementById('pageTitle').innerText = 'รายการรอดำเนินการ';
+                // pending counts for admin tabs
+                const pendingQuoteCount = jobs.filter(j=> (j.status==='wait_docs' || j.status==='wait_quote' || j.needsQuote) && !j.quoteReady).length;
+                // Build queues
+                const quoteQueue = jobs.filter(j=> (j.status==='wait_docs' || j.status==='wait_quote' || j.needsQuote) && !j.quoteReady).map(j => {
+                    const statusLabel = '<span class="badge badge-warning">รอออกเอกสาร</span>';
+                    const allowed = canIssue('quote');
+                    const btn = allowed ? `<button class="btn btn-primary btn-sm" onclick="issueCombinedDocs('${j.id}')"><i class="fa-solid fa-print"></i> ออก Quote+Invoice</button>` : `<button class="btn btn-info btn-sm" disabled title="สิทธิ์ไม่เพียงพอ">ออกเอกสาร</button>`;
+                    return `<tr><td>${j.id}<br><small>${j.jobTitle}</small></td><td>${j.custName}<br>${statusLabel}</td><td>${btn}</td></tr>`;
+                }).join('');
+                // receipt queue removed from admin view (not used)
+
+                // Render as tabs to avoid duplicated layouts and improve mobile
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h3 style="margin:0;"><i class="fa-solid fa-file-invoice" style="color:#3b82f6;"></i> งานรอดำเนินการ</h3>
+                                            <div style="display:flex; gap:8px;">
+                                            <button class="tab-btn active" id="admin_tab_quote" onclick="switchAdminFlowTab('quote')">รอออกเอกสาร (Quote+Inv) ${pendingQuoteCount>0? '<span style="background:#e31a1a;color:white;padding:2px 8px;border-radius:10px;font-size:0.75rem;margin-left:8px;">'+pendingQuoteCount+'</span>':''}</button>
+                                            <button class="tab-btn" id="admin_tab_invoice" onclick="switchAdminFlowTab('invoice')">รอออก Invoice</button>
+                                            <button class="tab-btn" id="admin_tab_receipt" onclick="switchAdminFlowTab('receipt')">อนุมัติใบเสร็จ</button>
+                                        </div>
+                        </div>
+                        <div id="admin_flow_content">
+                            <div id="admin_flow_quote">
+                                <div class="table-container"><table class="table"><tbody>${quoteQueue || '<tr><td class="text-center text-muted">ไม่มีรายการ</td></tr>'}</tbody></table></div>
+                            </div>
+                            <div id="admin_flow_invoice" style="display:none;">
+                                <div class="table-container"><table class="table"><tbody>${'__INVOICE_QUEUE_PLACEHOLDER__'}</tbody></table></div>
+                            </div>
+                            <div id="admin_flow_receipt" style="display:none;">
+                                <div class="table-container"><table class="table"><tbody id="admin_receipt_tbody"></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>`;
+                // build invoice queue dynamically and inject
+                const invoiceQueue = jobs.filter(j=> (j.status==='wait_invoice' || j.needsInvoice) && !j.invoiceReady).map(j => {
+                    const allowed = canIssue('invoice');
+                    const btn = allowed ? `<button class="btn btn-orange btn-sm" onclick="issueDocument('${j.id}', 'invoice')">ออก Invoice</button>` : `<button class="btn btn-orange btn-sm" disabled title="สิทธิ์ไม่เพียงพอ">ออก Invoice</button>`;
+                    return `<tr><td>${j.id}<br><small>${j.jobTitle}</small></td><td>${j.custName}<br><span class=\"badge badge-info\">รอออกใบแจ้งหนี้</span></td><td>${btn}</td></tr>`;
+                }).join('') || '<tr><td class="text-center text-muted">ไม่มีรายการ</td></tr>';
+                // replace placeholder
+                // also build receipt-notify queue (jobs paid but not yet notified for receipt pickup)
+                const receiptNotifyQueue = jobs.filter(j => j.status === 'paid' && !j.receiptNotified).map(j => {
+                    const btnNotify = `<button class="btn btn-success btn-sm" onclick="notifyReceipt('${j.id}')">แจ้งออกใบเสร็จ</button>`;
+                    return `<tr><td>${j.id}<br><small>${j.jobTitle}</small></td><td>${j.custName}<br><span class=\"badge badge-info\">รอแจ้งใบเสร็จ</span></td><td>${btnNotify}</td></tr>`;
+                }).join('') || '<tr><td class="text-center text-muted">ไม่มีรายการ</td></tr>';
+                
+                // Pickup Queue
+                const pickupQueue = jobs.filter(j => j.status === 'pending_pickup').map(j => {
+                    const btnPickup = `<button class="btn btn-primary btn-sm" onclick="markPickedUp('${j.id}')">ยืนยันรับแล้ว</button>`;
+                    return `<tr><td>${j.id}<br><small>${j.jobTitle}</small></td><td>${j.custName}<br><span class=\"badge badge-purple\">รอรับใบเสร็จ</span></td><td>${btnPickup}</td></tr>`;
+                }).join('') || '<tr><td class="text-center text-muted">ไม่มีรายการ</td></tr>';
+
+                // inject invoice queue and receipt notify queue into content and add receipt issue area
+                let contentHtml = document.getElementById('admin_flow_content').innerHTML.replace('__INVOICE_QUEUE_PLACEHOLDER__', invoiceQueue);
+                contentHtml = contentHtml.replace('</div></div>\n                            </div>', `</div></div>\n                                <div style="margin-top:12px;">\n                                    <h4 style=\"margin:8px 0; font-size:1rem; color:#334155;\"><i class=\"fa-solid fa-bell\"></i> แจ้งออกใบเสร็จ (Notify Receipt)</h4>\n                                    <div class=\"table-container\"><table class=\"table\"><tbody>${receiptNotifyQueue}</tbody></table></div>\n                                </div>\n                                <div style="margin-top:12px;">\n                                    <h4 style=\"margin:8px 0; font-size:1rem; color:#334155;\"><i class=\"fa-solid fa-hand-holding\"></i> รอรับใบเสร็จ (Waiting for Pickup)</h4>\n                                    <div class=\"table-container\"><table class=\"table\"><tbody>${pickupQueue}</tbody></table></div>\n                                </div>\n                                <div style=\"margin-top:12px;\">\n                                    <h4 style=\"margin:8px 0; font-size:1rem; color:#334155;\"><i class=\"fa-solid fa-receipt\"></i> อนุมัติใบเสร็จ (Issue Receipt)</h4>\n                                    <div class=\"table-container\"><table class=\"table\"><tbody>${buildReceiptIssueRows()}</tbody></table></div>\n                                </div>\n                            </div>`);
+                document.getElementById('admin_flow_content').innerHTML = contentHtml;
+                // populate receipt tab content (if present)
+                try {
+                    const receiptBody = document.getElementById('admin_receipt_tbody') || document.querySelector('#admin_flow_receipt tbody');
+                    if(receiptBody) receiptBody.innerHTML = `${receiptNotifyQueue}${buildReceiptIssueRows()}`;
+                } catch(e) { /* ignore */ }
+                // ensure default active tab
+                if(document.getElementById('admin_tab_quote')) document.getElementById('admin_tab_quote').classList.add('active');
+            }
+
+            function getPickupCenterNameForJob(j) {
+                try {
+                    if(j.items && j.items.length>0) {
+                        let first = j.items[0];
+                        if(first.serviceId) {
+                            let serviceObj = services.find(s => s.id === first.serviceId);
+                            if(serviceObj) return serviceObj.center;
+                        } else if(first.name) {
+                            let serviceObj = services.find(s => s.name === first.name);
+                            if(serviceObj) return serviceObj.center;
+                        }
+                    }
+                } catch(e){}
+                return 'ศูนย์เครื่องมือวิทยาศาสตร์กลาง (KCLAB)';
+            }
+
+            function notifyReceipt(id) {
+                const j = jobs.find(x=>x.id===id);
+                if(!j) return showToast('ไม่พบใบงาน', 'error');
+                const by = currentUser ? (currentUser.email || currentUser.name) : 'system';
+                j.receiptNotified = true;
+                j.receiptNotifiedBy = by;
+                // Do not mark completed — this is only a notification that receipt is ready for pickup/printing
+                saveData();
+                const centerName = getPickupCenterNameForJob(j);
+                // notify customer with pickup info and scientist
+                addNotification({ title: 'แจ้งรับใบเสร็จ', message: `ใบเสร็จสำหรับ ${j.id} สามารถรับได้ที่: ${centerName}`, recipientEmail: j.custEmail, link: j.id });
+                addNotification({ title: 'แจ้งรับใบเสร็จ (เจ้าหน้าที่)', message: `แจ้งว่าใบเสร็จสำหรับ ${j.id} ถูกเตรียมให้รับที่: ${centerName}`, role: 'scientist', link: j.id });
+                showToast('แจ้งลูกค้าเรียบร้อย (แจ้งที่ศูนย์รับใบเสร็จ)', 'success');
+                try{ renderSidebar(); }catch(e){}
+                loadAdminView();
+            }
+
+            window.markPickedUp = function(id) {
+                if(!confirm('ยืนยันว่านักวิทย์/ลูกค้าได้รับใบเสร็จแล้ว?')) return;
+                let j = jobs.find(x=>x.id===id);
+                j.status = 'completed';
+                saveData();
+                showToast('บันทึกสถานะรับใบเสร็จเรียบร้อย', 'success');
+                loadAdminView();
+            }
+
+            function buildReceiptIssueRows() {
+                // show paid jobs that are not completed and not rejected
+                const rows = jobs.filter(j => j.status === 'paid' && j.status !== 'completed' && j.status !== 'rejected').map(j => {
+                    const allowedReceipt = (role === 'admin') || canIssue('receipt');
+                    const btn = allowedReceipt ? `<button class="btn btn-success btn-sm" onclick="issueReceipt('${j.id}')">ออกใบเสร็จ</button>` : `<button class="btn btn-success btn-sm" disabled title="สิทธิ์ไม่เพียงพอ">ออกใบเสร็จ</button>`;
+                    return `<tr><td>${j.id}<br><small>${j.jobTitle}</small></td><td>${j.custName}</td><td>${formatMoney(j.total)}</td><td>${btn}</td></tr>`;
+                }).join('');
+                return rows || '<tr><td class="text-center text-muted">ไม่มีรายการ</td></tr>';
+            }
+
+            function openDocument(id, type) {
+                let j = jobs.find(x => x.id === id);
+                let title = "รายละเอียดงาน (Job Detail)";
+                if(type === 'quote') title = "ใบเสนอราคา (Quotation)";
+                else if(type === 'invoice') title = "ใบแจ้งหนี้ (Invoice)";
+                else if(type === 'receipt') title = "ใบเสร็จรับเงิน (Receipt)";
+                
+                document.getElementById('p_doc_type').innerText = title;
+                document.getElementById('p_date').innerText=j.date; 
+                document.getElementById('p_job_title').innerText=j.jobTitle;
+                document.getElementById('p_cust').innerText=j.custName; 
+                document.getElementById('p_tax').innerText='TAX: '+j.tax;
+                let u = databaseUsers.find(x=>x.email===j.custEmail);
+                let addr = u.addresses.find(a=>a.default) || u.addresses[0];
+                document.getElementById('p_addr_full').innerText = addr ? `${addr.addrDetail} ${addr.subDistrict} ${addr.district} ${addr.province} ${addr.zip}` : '-';
+                document.getElementById('p_sci').innerText=j.sci;
+                let rows=''; 
+                j.items.forEach(i => {
+                    rows+=`<tr><td>${i.name}</td><td class="text-center">${i.qty}</td><td class="text-right">${formatMoney(i.price)}</td><td class="text-right">${formatMoney(i.qty*i.price)}</td></tr>`;
+                });
+                document.getElementById('p_items').innerHTML=rows;
+                // totals: system stores total as net amount (no VAT)
+                let sub = j.total || 0;
+                let vat = 0;
+                document.getElementById('p_subtotal').innerText = formatMoney(sub);
+                document.getElementById('p_vat').innerText = formatMoney(vat);
+                document.getElementById('p_total').innerText = formatMoney(j.total || 0);
+                // If quote view, show cascading filters (Faculty -> Center) sourced only from kclab_org
+                try {
+                    // remove existing picker if present
+                    const old = document.getElementById('quote_filter_box'); if(old) old.remove();
+                    if(type === 'quote') {
+                        const orgRaw = localStorage.getItem('kclab_org');
+                        const tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                        const allFacs = parseKclabOrg(orgRaw).map(f=>({ name: f.name, centers: f.centers || [] }));
+                        const faculties = filterFacultiesByExternalTools(allFacs, tools).length ? filterFacultiesByExternalTools(allFacs, tools) : allFacs;
+
+                        // Build HTML picker
+                        const picker = document.createElement('div');
+                        picker.id = 'quote_filter_box';
+                        picker.style.display = 'flex'; picker.style.gap = '10px'; picker.style.margin = '12px 0'; picker.style.alignItems = 'center';
+                        const facSelect = document.createElement('select'); facSelect.className='form-control'; facSelect.style.width='35%'; facSelect.id='quote_faculty';
+                        const centerSelect = document.createElement('select'); centerSelect.className='form-control'; centerSelect.style.width='35%'; centerSelect.id='quote_center';
+                        const svcSelect = document.createElement('select'); svcSelect.className='form-control'; svcSelect.style.width='25%'; svcSelect.id='quote_service';
+                        const addBtn = document.createElement('button'); addBtn.className='btn btn-primary'; addBtn.innerText='เพิ่ม'; addBtn.id='quote_add_btn';
+
+                        facSelect.innerHTML = '<option value="">-- เลือกคณะ --</option>' + faculties.map((f,idx)=>`<option value="${idx}">${f.name}</option>`).join('');
+                        centerSelect.innerHTML = '<option value="">-- เลือกศูนย์/สาขา --</option>';
+                        svcSelect.innerHTML = '<option value="">-- เลือกบริการ --</option>';
+
+                        picker.appendChild(facSelect); picker.appendChild(centerSelect); picker.appendChild(svcSelect); picker.appendChild(addBtn);
+
+                        // insert before the table container that holds p_items
+                        const table = document.getElementById('p_items').closest('.table');
+                        if(table && table.parentElement) table.parentElement.parentElement.insertBefore(picker, table.parentElement);
+
+                        facSelect.addEventListener('change', ()=>{
+                            const idx = facSelect.value === '' ? -1 : parseInt(facSelect.value);
+                            centerSelect.innerHTML = '<option value="">-- เลือกศูนย์/สาขา --</option>';
+                            svcSelect.innerHTML = '<option value="">-- เลือกบริการ --</option>';
+                            if(idx >= 0 && faculties[idx]) {
+                                centerSelect.innerHTML += faculties[idx].centers.map(c=>`<option value="${c}">${c}</option>`).join('');
+                            }
+                        });
+
+                        centerSelect.addEventListener('change', ()=>{
+                            const center = centerSelect.value;
+                            svcSelect.innerHTML = '<option value="">-- เลือกบริการ --</option>';
+                            if(center) {
+                                services.filter(s=>s.center === center).forEach(s => svcSelect.innerHTML += `<option value="${s.id}" data-price="${s.price}">${s.name}</option>`);
+                            }
+                        });
+
+                        addBtn.addEventListener('click', ()=>{
+                            const sid = parseInt(svcSelect.value);
+                            if(!sid) return showToast('กรุณาเลือกบริการก่อน', 'error');
+                            const sObj = services.find(s=>s.id===sid);
+                            if(!sObj) return showToast('ไม่พบรายการบริการ', 'error');
+                            j.items.push({ serviceId: sObj.id, name: sObj.name, qty: 1, price: sObj.price });
+                            // recalc totals
+                            const newSub = j.items.reduce((acc,it)=>acc + ((it.qty||0)*(it.price||0)),0);
+                            const newVat = newSub * 0.07;
+                            document.getElementById('p_items').innerHTML = j.items.map(i=>`<tr><td>${i.name}</td><td class="text-center">${i.qty}</td><td class="text-right">${formatMoney(i.price)}</td><td class="text-right">${formatMoney(i.qty*i.price)}</td></tr>`).join('');
+                            document.getElementById('p_subtotal').innerText = formatMoney(newSub);
+                            document.getElementById('p_vat').innerText = formatMoney(newVat);
+                            document.getElementById('p_total').innerText = formatMoney(newSub + newVat);
+                            showToast('เพิ่มรายการในใบเสนอราคาแล้ว', 'success');
+                        });
+                    }
+                } catch(e) { console.error('Quote filter init failed', e); }
+                document.getElementById('adminBanner').style.display = 'none';
+                document.getElementById('p_result_section').style.display = 'none';
+                
+                // Internal Note Section (Scientist/Admin only)
+                const existingNote = document.getElementById('internal_note_section');
+                if(existingNote) existingNote.remove();
+
+                if(role === 'scientist' || role === 'admin') {
+                    const noteSection = document.createElement('div');
+                    noteSection.id = 'internal_note_section';
+                    noteSection.style.marginTop = '20px';
+                    noteSection.style.padding = '15px';
+                    noteSection.style.background = '#fffbeb';
+                    noteSection.style.border = '1px solid #fcd34d';
+                    noteSection.style.borderRadius = '8px';
+                    noteSection.innerHTML = `
+                        <div style="font-weight:600; color:#92400e; margin-bottom:8px;"><i class="fa-solid fa-note-sticky"></i> บันทึกช่วยจำ (Internal Note) - ไม่แสดงให้ลูกค้าเห็น</div>
+                        <textarea id="internal_note_input" class="form-control" rows="3">${j.internalNote || ''}</textarea>
+                        <div style="text-align:right; margin-top:8px;"><button class="btn btn-sm btn-orange" onclick="saveInternalNote('${j.id}')">บันทึกโน้ต</button></div>`;
+                    document.querySelector('#prelimModal .modal-body').appendChild(noteSection);
+                }
+
+                // Build actions: always include close; if job is paid allow issuing receipt from modal
+                try {
+                    let actionsHtml = `<button class="btn btn-secondary" onclick="closeModal('prelimModal')">ปิดหน้าต่าง</button>`;
+                    // receipt issuance removed from modal actions (handled elsewhere if needed)
+                    document.getElementById('p_actions').innerHTML = actionsHtml;
+                } catch(e) { document.getElementById('p_actions').innerHTML = `<button class="btn btn-secondary" onclick="closeModal('prelimModal')">ปิดหน้าต่าง</button>`; }
+                document.getElementById('prelimModal').style.display='flex';
+            }
+
+            // Show issuer info for Quote/Invoice/Receipt in the actions area
+            (function injectIssuerDisplay(){
+                const origOpen = openDocument;
+                window.openDocument = function(id, type) {
+                    origOpen(id, type);
+                    try {
+                        const j = jobs.find(x=>x.id===id);
+                        let issuer = null;
+                        if(type === 'quote') issuer = j.quoteIssuedBy;
+                        else if(type === 'invoice') issuer = j.invoiceIssuedBy;
+                        else if(type === 'receipt') issuer = j.receiptIssuedBy;
+                        if(issuer) {
+                            const p = document.getElementById('p_actions');
+                            if(p) p.innerHTML += `<div style="font-size:0.85rem; color:#64748b; margin-top:8px;">ออกโดย: ${issuer}</div>`;
+                        }
+                    } catch(e) { /* ignore */ }
+                }
+            })();
+
+            window.saveInternalNote = function(id) {
+                const j = jobs.find(x=>x.id===id);
+                if(j) {
+                    j.internalNote = document.getElementById('internal_note_input').value;
+                    saveData(); showToast('บันทึกโน้ตเรียบร้อย', 'success');
+                }
+            }
+
+            function switchAdminFlowTab(tab) {
+                const q = document.getElementById('admin_flow_quote');
+                const i = document.getElementById('admin_flow_invoice');
+                const r = document.getElementById('admin_flow_receipt');
+                const bq = document.getElementById('admin_tab_quote');
+                const bi = document.getElementById('admin_tab_invoice');
+                const br = document.getElementById('admin_tab_receipt');
+                if(!q || !i) return;
+                // reset
+                q.style.display='none'; i.style.display='none'; if(r) r.style.display='none';
+                [bq, bi, br].forEach(b=>b && b.classList.remove('active'));
+                if(tab === 'quote') { q.style.display='block'; if(bq) bq.classList.add('active'); }
+                else if(tab === 'invoice') { i.style.display='block'; if(bi) bi.classList.add('active'); }
+                else if(tab === 'receipt') { if(r) r.style.display='block'; if(br) br.classList.add('active'); }
+            }
+
+            function issueDocument(id, type) {
+                openDocument(id, 'detail');
+                let actionText = type === 'quote' ? "อนุมัติและออกใบเสนอราคา" : "ออกใบแจ้งหนี้";
+                let bannerText = type === 'quote' ? "ตรวจสอบข้อมูลก่อนออกใบเสนอราคา" : "ตรวจสอบข้อมูลก่อนออกใบแจ้งหนี้";
+                const allowed = canIssue(type);
+                document.getElementById('adminBanner').style.display = 'block';
+                document.getElementById('adminBanner').innerHTML = `<i class="fa-solid fa-clipboard-check"></i> <strong>Admin Check:</strong> ${bannerText}`;
+                if(!allowed) {
+                    document.getElementById('p_actions').innerHTML = `
+                        <button class="btn btn-secondary" onclick="closeModal('prelimModal')">ปิดหน้าต่าง</button>
+                        <div style="margin-left:8px; color:#c2410c; font-weight:600;">คุณไม่มีสิทธิ์ออกเอกสารนี้</div>
+                    `;
+                } else {
+                    document.getElementById('p_actions').innerHTML = `
+                        <button class="btn btn-secondary" onclick="closeModal('prelimModal')">ยกเลิก</button>
+                        <button class="btn btn-success" onclick="confirmIssue('${id}', '${type}')"><i class="fa-solid fa-print"></i> ${actionText}</button>
+                    `;
+                }
+            }
+
+            function issueCombinedDocs(id) {
+                if(!confirm('ยืนยันการออกเอกสาร (ใบเสนอราคา + ใบแจ้งหนี้) พร้อมกัน?')) return;
+                let j = jobs.find(x => x.id === id);
+                const by = currentUser ? (currentUser.email || currentUser.name) : 'system';
+                j.quoteReady = true; j.quoteIssuedBy = by;
+                j.invoiceReady = true; j.invoiceIssuedBy = by;
+                
+                // Only update status if not already paid/completed
+                if(j.status !== 'paid' && j.status !== 'completed' && j.status !== 'pending_pickup') {
+                    j.status = 'wait_pay';
+                }
+                
+                j.needsQuote = false; j.needsInvoice = false;
+                
+                saveData();
+                addNotification({ title: 'เอกสารพร้อมชำระเงิน', message: `ใบเสนอราคาและใบแจ้งหนี้สำหรับ ${j.id} ออกแล้ว`, recipientEmail: j.custEmail, role: 'scientist', link: j.id });
+                showToast('ออกเอกสารครบถ้วนแล้ว', 'success');
+                loadAdminView();
+            }
+
+            function confirmIssue(id, type) {
+                let j = jobs.find(x => x.id === id);
+                const by = currentUser ? (currentUser.email || currentUser.name) : 'system';
+                if(type === 'quote') {
+                    j.quoteReady = true;
+                    j.quoteIssuedBy = by;
+                    // after quote is issued, job moves to invoice issuance step
+                    j.status = 'wait_invoice';
+                    // clear needs flag
+                    j.needsQuote = false;
+                    // notify scientist and customer that quote is ready
+                    addNotification({ title: 'ใบเสนอราคาพร้อม', message: `ใบเสนอราคาสำหรับ ${j.id} พร้อมแล้ว`, recipientEmail: j.custEmail, role: 'scientist', link: j.id });
+                } else if(type === 'invoice') {
+                    j.invoiceReady = true;
+                    j.invoiceIssuedBy = by;
+                    // invoice issued -> ready for payment
+                    j.status = 'wait_pay';
+                    j.needsInvoice = false;
+                    // Per request: do not send notifications for invoice issuance
+                }
+                saveData();
+                // refresh sidebar badges/counters
+                try{ renderSidebar(); }catch(e){}
+                showToast('ดำเนินการเรียบร้อย', 'success');
+                closeModal('prelimModal');
+                loadAdminView();
+            }
+            
+            // **UPDATED: AUTO INVOICE ON CONFIRM**
+            function confirmJob(id) {
+                let j=jobs.find(x=>x.id===id);
+                // Mark job as wait_pay - allow payment immediately
+                j.status='wait_pay';
+                // Always flag admin to prepare quote and invoice (lab must produce docs)
+                j.needsQuote = true;
+                j.needsInvoice = true;
+                // Save data
+                saveData();
+                showToast('ยืนยันแล้ว - สามารถชำระเงินได้ทันที (ระบบแจ้งเจ้าหน้าที่ออกเอกสารแล้ว)', 'success');
+                // notify admin that a new job needs quote/invoice
+                addNotification({ title: 'งานใหม่รอออกเอกสาร', message: `Job ${j.id} ถูกส่งเพื่อออกใบเสนอราคา/ใบแจ้งหนี้`, role: 'admin', link: j.id });
+                // refresh sidebar badge/count
+                try{ renderSidebar(); }catch(e){}
+                // notify assigned scientist
+                addNotification({ title: 'ลูกค้ายืนยันงาน', message: `ลูกค้า Confirm งาน ${j.id} แล้ว (รอชำระเงิน)`, role: 'scientist', recipientEmail: null, link: j.id });
+            }
+
+            function rejectJob(id) {
+                let j = jobs.find(x=>x.id===id);
+                if(!j) return showToast('ไม่พบใบงาน', 'error');
+                if(j.status === 'paid' || j.status === 'pending_pickup' || j.status === 'completed') return showToast('ไม่สามารถยกเลิกได้เนื่องจากชำระเงินแล้ว', 'error');
+                if(!confirm('ยืนยันการยกเลิกใบงาน?')) return;
+                // ask for cancellation reason
+                const reason = prompt('กรุณาระบุเหตุผลการยกเลิก (สามารถเว้นว่างได้):', 'ยกเลิกโดยลูกค้า');
+                j.status = 'rejected';
+                j.cancelReason = reason || '';
+                saveData();
+                // notify admin about cancellation (no invoice/receipt notifications as requested)
+                addNotification({ title: 'ลูกค้ายกเลิกงาน', message: `ลูกค้า ${j.custName} ยกเลิก ${j.id}: ${j.cancelReason || '-'}`, role: 'admin', link: j.id });
+                showToast('ยกเลิกใบงานเรียบร้อย', 'success');
+                loadCustomerView();
+            }
+            
+            function openPayment(id) { currentJobId=id; document.getElementById('pay_amount').innerText=formatMoney(jobs.find(x=>x.id===id).total); document.getElementById('paymentModal').style.display='flex'; }
+            function switchPayTab(t) { document.querySelectorAll('.pay-content').forEach(c=>c.style.display='none'); document.getElementById('pay_'+t).style.display='block'; document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); event.target.classList.add('active'); }
+            function processPayment() { 
+                let j=jobs.find(x=>x.id===currentJobId);
+                // Update job status to paid after payment
+                j.status='paid';
+                saveData();
+                showToast('ชำระเงินเรียบร้อย', 'success');
+                closeModal('paymentModal');
+                routeView();
+            }
+            let pendingReceiptId = null;
+            function issueReceipt(id) {
+                // open styled receipt confirmation modal instead of immediately issuing
+                const j = jobs.find(x=>x.id===id);
+                if(!j) return showToast('ไม่พบใบงาน', 'error');
+                pendingReceiptId = id;
+                document.getElementById('r_job_title').innerText = j.jobTitle || '-';
+                document.getElementById('r_cust').innerText = j.custName || '-';
+                document.getElementById('r_total').innerText = formatMoney(j.total || 0);
+                document.getElementById('r_job_id').innerText = j.id;
+                document.getElementById('r_date').innerText = j.date || new Date().toLocaleDateString('th-TH');
+                document.getElementById('r_issuer').innerText = (currentUser && (currentUser.name || currentUser.email)) || 'ระบบ';
+                // wire confirm button
+                const btn = document.getElementById('r_confirm_btn');
+                btn.onclick = function(){ confirmReceipt(); };
+                document.getElementById('receiptModal').style.display = 'flex';
+            }
+
+            function confirmReceipt() {
+                if(!pendingReceiptId) return closeModal('receiptModal');
+                const j = jobs.find(x=>x.id===pendingReceiptId);
+                if(!j) return showToast('ไม่พบใบงาน', 'error');
+                const by = currentUser ? (currentUser.email || currentUser.name) : 'system';
+                j.status = 'pending_pickup'; // Changed from completed to pending_pickup
+                j.receiptIssuedBy = by;
+                saveData();
+                closeModal('receiptModal');
+                showToast('ออกใบเสร็จเรียบร้อย', 'success');
+                // show pickup information afterwards
+                setTimeout(()=>{ showPickupInfo(j.id); }, 200);
+                pendingReceiptId = null;
+                routeView();
+            }
+
+            // Mocks
+            function searchCustomer() {
+                let email = document.getElementById('searchEmail').value;
+                let u = databaseUsers.find(x=>x.email===email);
+                if(u) {
+                    document.getElementById('custResult').style.display = 'flex';
+                    document.getElementById('resName').innerText = u.name;
+                    document.getElementById('jobForm').style.display = 'block';
+                    filterServices(); 
+                    showToast('พบข้อมูลลูกค้าแล้ว', 'success');
+                } else { showToast('ไม่พบลูกค้าในระบบ', 'error'); }
+            }
+
+            window.uploadResult = function(id) {
+                let link = prompt("จำลอง URL ไฟล์ผลการทดสอบ:", "Result.pdf");
+                if(link) {
+                    jobs.find(x=>x.id===id).resultLink = link;
+                    saveData(); showToast('บันทึกผลการทดสอบแล้ว', 'success'); loadScientistHistory();
+                }
+            }
+
+            // **FIXED: DUPLICATE JOB WITH ITEMS**
+            function duplicateJob(id) {
+                let org = jobs.find(x=>x.id===id);
+                if(org) { 
+                    loadScientistView(); 
+                    setTimeout(() => { // Delay for render
+                        document.getElementById('searchEmail').value=org.custEmail; 
+                        document.getElementById('jobTitle').value=org.jobTitle+' (Copy)'; 
+                        if(document.getElementById('jobInternalNote')) document.getElementById('jobInternalNote').value = org.internalNote || '';
+                        searchCustomer(); // Triggers display
+                        
+                        // Auto-fill items after search
+                        setTimeout(() => {
+                            // Clear default
+                            document.getElementById('itemContainer').innerHTML = '';
+                            // Find center from first item (prefer serviceId)
+                            let svc = null;
+                            if(org.items[0].serviceId) svc = services.find(s=>s.id === org.items[0].serviceId);
+                            else svc = services.find(s=>s.name === org.items[0].name);
+                            if(svc) {
+                                // Try to find which faculty contains this center from kclab_org
+                                const orgFacs = parseKclabOrg(localStorage.getItem('kclab_org')||'[]');
+                                let foundFac = null;
+                                for(const f of orgFacs) {
+                                    if((f.centers||[]).some(c => c === svc.center)) { foundFac = f; break; }
+                                }
+                                if(foundFac) {
+                                    // set faculty then populate centers
+                                    const facSel = document.getElementById('facultyFilter');
+                                    facSel.value = foundFac.name;
+                                    updateCenterOptions();
+                                    // set center and populate services
+                                    const centerSel = document.getElementById('centerFilter');
+                                    centerSel.value = svc.center;
+                                    filterServices(); // Populates options based on selected center
+                                } else {
+                                    // fallback: just set center
+                                    document.getElementById('centerFilter').value = svc.center;
+                                    filterServices();
+                                }
+                            }
+                            // Add items
+                            document.getElementById('itemContainer').innerHTML = ''; // Clear again just in case
+                            org.items.forEach(i => {
+                                addJobItem(i.serviceId || i.name, i.qty, i.price);
+                            });
+                            showToast('ดึงข้อมูลงานเดิมแล้ว', 'success');
+                        }, 200);
+                    }, 100);
+                }
+            }
+
+            function loadAdminReport() { document.getElementById('mainContent').innerHTML='<div class="card"><h3><i class="fa-solid fa-chart-pie" style="color:var(--primary);"></i> รายงานรายได้</h3><p class="text-muted">กราฟแสดงผลรวม (Mockup)</p></div>'; }
+            
+            function loadAdminQuoteHistory() { 
+                document.getElementById('pageTitle').innerText = 'ประวัติใบเสนอราคา';
+                let rows = '';
+                jobs.filter(j => j.quoteReady).forEach(j => {
+                    const issuer = j.quoteIssuedBy ? `<div style="font-size:0.85rem; color:#64748b;">ออกโดย: ${j.quoteIssuedBy}</div>` : '';
+                    // payment status
+                    const payBadge = (j.status === 'paid' || j.status === 'completed') ? '<span class="badge badge-primary">ชำระแล้ว</span>' : '<span class="badge badge-warning">ยังไม่ชำระ</span>';
+                    // document status: if job was cancelled, show cancelled
+                    const docStatus = (j.status === 'rejected') ? `<span class="badge badge-danger">ยกเลิก</span>` : `<span class="badge badge-success">ออกแล้ว</span>`;
+                    const cancelNote = (j.status === 'rejected' && j.cancelReason) ? `<div style="font-size:0.85rem; color:#b91c1c;">เหตุผลยกเลิก: ${j.cancelReason}</div>` : '';
+                    rows += `<tr><td><strong>${j.id}</strong><br><small>${j.jobTitle}</small></td><td>${j.custName}${issuer}${cancelNote}</td><td>${formatMoney(j.total)}</td><td>${payBadge}</td><td>${docStatus}</td><td><button class="btn btn-secondary btn-sm" onclick="openDocument('${j.id}', 'detail')">ดูเอกสาร</button></td></tr>`;
+                });
+                document.getElementById('mainContent').innerHTML = `<div class="card"><h3><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการออกใบเสนอราคา</h3><div class="table-container"><table class="table"><thead><tr><th>เลขที่ใบงาน</th><th>ลูกค้า</th><th>ยอดเงิน</th><th>สถานะการชำระ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="text-center text-muted">ไม่มีประวัติ</td></tr>'}</tbody></table></div></div>`; 
+            }
+
+            function loadAdminInvoiceHistory() { 
+                document.getElementById('pageTitle').innerText = 'ประวัติใบแจ้งหนี้';
+                let rows = '';
+                // Auto generated or manual
+                jobs.filter(j => j.invoiceReady).forEach(j => {
+                    const issuer = j.invoiceIssuedBy ? `<div style="font-size:0.85rem; color:#64748b;">ออกโดย: ${j.invoiceIssuedBy}</div>` : '';
+                    const payBadge = (j.status === 'paid' || j.status === 'completed') ? '<span class="badge badge-primary">ชำระแล้ว</span>' : '<span class="badge badge-warning">ยังไม่ชำระ</span>';
+                    const docStatus = (j.status === 'rejected') ? `<span class="badge badge-danger">ยกเลิก</span>` : `<span class="badge badge-success">ออกแล้ว</span>`;
+                    const cancelNote = (j.status === 'rejected' && j.cancelReason) ? `<div style="font-size:0.85rem; color:#b91c1c;">เหตุผลยกเลิก: ${j.cancelReason}</div>` : '';
+                    rows += `<tr><td><strong>${j.id}</strong><br><small>${j.jobTitle}</small></td><td>${j.custName}${issuer}${cancelNote}</td><td>${formatMoney(j.total)}</td><td>${payBadge}</td><td>${docStatus}</td><td><button class="btn btn-secondary btn-sm" onclick="openDocument('${j.id}', 'invoice')">ดูเอกสาร</button></td></tr>`;
+                });
+                document.getElementById('mainContent').innerHTML = `<div class="card"><h3><i class="fa-solid fa-file-invoice-dollar"></i> ประวัติการออกใบแจ้งหนี้</h3><div class="table-container"><table class="table"><thead><tr><th>เลขที่ใบงาน</th><th>ลูกค้า</th><th>ยอดเงิน</th><th>สถานะการชำระ</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="text-center text-muted">ไม่มีประวัติ</td></tr>'}</tbody></table></div></div>`; 
+            }
+
+            function loadAdminReceiptHistory() { 
+                document.getElementById('pageTitle').innerText = 'ประวัติใบเสร็จ';
+                let rows = '';
+                jobs.filter(j => j.status === 'completed').forEach(j => {
+                    const issuer = j.receiptIssuedBy ? `<div style="font-size:0.85rem; color:#64748b;">ออกโดย: ${j.receiptIssuedBy}</div>` : '';
+                    rows += `<tr><td><strong>${j.id}</strong><br><small>${j.jobTitle}</small></td><td>${j.custName}${issuer}</td><td>${formatMoney(j.total)}</td><td><span class="badge badge-success">ออกแล้ว</span></td><td><button class="btn btn-secondary btn-sm" onclick="openDocument('${j.id}', 'detail')">ดูเอกสาร</button></td></tr>`;
+                });
+                document.getElementById('mainContent').innerHTML = `<div class="card"><h3><i class="fa-solid fa-receipt"></i> ประวัติการออกใบเสร็จรับเงิน</h3><div class="table-container"><table class="table"><thead><tr><th>เลขที่ใบงาน</th><th>ลูกค้า</th><th>ยอดเงิน</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="text-center text-muted">ไม่มีประวัติ</td></tr>'}</tbody></table></div></div>`; 
+            }
+
+            // --- CSV EXPORT HELPERS ---
+            function downloadCSV(filename, rows) {
+                // Always quote cells, escape double-quotes, use CRLF, and prepend BOM for Excel compatibility
+                const csvLines = rows.map(r => r.map(c => {
+                    const cell = (c === null || typeof c === 'undefined') ? '' : String(c);
+                    return '"' + cell.replace(/"/g, '""') + '"';
+                }).join(','));
+                const csvContent = csvLines.join('\r\n');
+                const bom = '\uFEFF';
+                const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(()=>URL.revokeObjectURL(url), 1000);
+            }
+
+            function exportUsersCSV() {
+                const users = JSON.parse(localStorage.getItem('kclab_users') || '[]');
+                const rows = [];
+                rows.push([ 'email','name','role','phone','faculty','department','addr_id','addr_default','addr_taxName','addr_taxId','addr_branch','addr_addrDetail','addr_subdistrict','addr_district','addr_province','addr_zip' ]);
+                users.forEach(u => {
+                    if(u.addresses && u.addresses.length>0) {
+                        u.addresses.forEach(a => {
+                            rows.push([u.email||'', u.name||'', u.role||'', u.phone||'', u.faculty||'', u.department||'', a.id||'', a.default?1:0, a.taxName||'', a.taxId||'', a.branch||'', a.addrDetail||'', a.subDistrict||'', a.district||'', a.province||'', a.zip||'']);
+                        });
+                    } else {
+                        rows.push([u.email||'', u.name||'', u.role||'', u.phone||'', u.faculty||'', u.department||'', '','','','','','','','','','']);
+                    }
+                });
+                downloadCSV('kclab_users.csv', rows);
+            }
+
+            function exportServicesByCenterCSV() {
+                const svcs = JSON.parse(localStorage.getItem('kclab_services') || '[]');
+                const tools = JSON.parse(localStorage.getItem('kclab_tools') || '[]');
+                // header
+                const rows = [];
+                rows.push(['center','serviceId','serviceName','price','cost','unit','linkedToolId','linkedToolName']);
+                // sort by center
+                svcs.sort((a,b)=> (a.center||'').localeCompare(b.center||''));
+                svcs.forEach(s => {
+                    const t = tools.find(x=>x.id===s.linkedTool) || {};
+                    rows.push([s.center||'', s.id||'', s.name||'', s.price||0, s.cost||0, s.unit||'', t.id||'', t.name||'']);
+                });
+                downloadCSV('kclab_services_by_center.csv', rows);
+            }
+
+        </script>
+    </body>
+    </html>

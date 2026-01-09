@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientist Admin | KCLAB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #E35205; --bg-body: #f4f7fe; --success: #2ecc71; --danger: #e74c3c; --warning: #f1c40f; }
+        body { font-family: 'Kanit', sans-serif; background: var(--bg-body); margin: 0; padding: 0; display: flex; height: 100vh; font-size: 16px; line-height: 1.5; }
+
+        /* Sidebar */
+        .sidebar { width: 280px; background: white; padding: 30px 20px; display: flex; flex-direction: column; border-right: 1px solid #ddd; }
+        .nav-item { padding: 12px 20px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; color: #707eae; font-weight: 500; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
+        .nav-item:hover { background: #f0f0f0; }
+        .nav-item.active { background: var(--primary); color: white; }
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .section { display: none; } .section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+        /* Tables */
+        .tool-table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.02); margin-top: 20px; }
+        .tool-table th { background: #fafbfc; padding: 15px; text-align: left; color: #a3aed0; font-weight: 500; }
+        .tool-table td { padding: 15px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; font-size: 1rem; }
+        .tool-thumb { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: #eee; }
+        
+        /* Interactive Rows */
+        .booking-row { cursor: pointer; transition: 0.2s; } 
+        .booking-row:hover { background-color: #f0f7ff; }
+
+        /* Buttons & Badges */
+        .btn-add { background: var(--primary); color: white; padding: 10px 20px; border-radius: 10px; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+        .btn-approve { background: var(--success); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .btn-reject { background: var(--danger); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+        .status-tag { padding: 4px 10px; border-radius: 15px; font-size: 0.8rem; }
+        .st-pending { background: #fff3cd; color: #856404; } .st-approved { background: #d4edda; color: #155724; } .st-rejected { background: #f8d7da; color: #721c24; }
+        .service-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; background: #fff5f5; color: var(--primary); border: 1px solid #ffc9c9; display: inline-block; margin-top: 5px;}
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-card { background: white; width: 700px; padding: 30px; border-radius: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .form-control, .form-select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 5px; box-sizing: border-box; font-family: 'Kanit'; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { font-size: 0.9rem; font-weight: 500; color: #555; margin-bottom: 5px; display: block; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .section-title { color: var(--primary); border-bottom: 1px dashed #ddd; padding-bottom: 5px; margin: 20px 0 15px 0; font-weight: 700; font-size: 1.2rem; }
+        .close-icon { float: right; font-size: 1.5rem; cursor: pointer; color: #aaa; }
+
+        /* Detail View Styles */
+        .dt-label { font-weight: 500; color: #a3aed0; font-size: 0.9rem; }
+        .dt-val { font-weight: 500; color: #2b3674; font-size: 1rem; border-bottom: 1px solid #f0f0f0; padding-bottom: 5px; margin-bottom: 15px; }
+        .dt-full { background: #f9f9f9; padding: 10px; border-radius: 8px; color: #555; min-height: 40px; margin-bottom: 15px; }
+        
+        /* Notification */
+        .notif-btn { position: relative; cursor: pointer; margin-right: 15px; font-size: 1.2rem; color: #a3aed0; }
+        .notif-badge { position: absolute; top: -5px; right: -5px; background: #e74c3c; color: white; font-size: 0.6rem; padding: 2px 5px; border-radius: 10px; display: none; }
+        .notif-dropdown { position: absolute; top: 40px; right: 0; width: 300px; background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); padding: 10px; display: none; z-index: 100; max-height: 300px; overflow-y: auto; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 992px) {
+            body { flex-direction: column; height: auto; overflow-y: auto; }
+            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid #ddd; padding: 20px; }
+            .main-content { padding: 20px; overflow: visible; }
+            .tool-table { display: block; overflow-x: auto; white-space: nowrap; }
+            .form-grid-2 { grid-template-columns: 1fr; }
+            .modal-card { width: 95%; padding: 20px; }
+            #adminSearch { width: 100% !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2 style="color:var(--primary); margin-bottom:30px; padding-left:10px;">SCIENTIST ADMIN</h2>
+        
+        <div class="nav-item active" onclick="showSection('bookings', this)">
+            <i class="fa-solid fa-calendar-check"></i> รายการขอจอง (รออนุมัติ)
+            <span id="pendingCount" style="background:red; color:white; border-radius:50%; width:20px; height:20px; font-size:0.7rem; display:flex; align-items:center; justify-content:center; margin-left:auto;">0</span>
+        </div>
+
+        <div class="nav-item" onclick="showSection('history', this)">
+            <i class="fa-solid fa-clock-rotate-left"></i> ประวัติการอนุมัติ (History)
+        </div>
+
+        <div class="nav-item" onclick="showSection('instruments', this)">
+            <i class="fa-solid fa-screwdriver-wrench"></i> จัดการเครื่องมือ
+        </div>
+
+        <div class="nav-item" onclick="showSection('reports', this)">
+            <i class="fa-solid fa-triangle-exclamation"></i> รายการแจ้งปัญหา
+        </div>
+
+        <a href="dashboard.html" class="nav-item" style="margin-top:auto; background:#fff5f5; color:var(--primary);">
+            <i class="fa-solid fa-arrow-left"></i> ไปหน้าจอง (มุมมองนักศึกษา)
+        </a>
+    </aside>
+
+    <main class="main-content">
+        
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+            <div class="notif-btn" onclick="toggleNotif()">
+                <i class="fa-solid fa-bell"></i><div class="notif-badge" id="notifBadge">0</div>
+                <div class="notif-dropdown" id="notifDropdown"></div>
+            </div>
+            <div style="position:relative;">
+                <i class="fa-solid fa-magnifying-glass" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#a3aed0;"></i>
+                <input type="text" id="adminSearch" placeholder="ค้นหา..." style="padding:8px 10px 8px 35px; border:1px solid #ddd; border-radius:20px; width:250px; outline:none;" onkeyup="filterTable(this.value)">
+            </div>
+        </div>
+
+        <div id="bookings" class="section active">
+            <h2>รายการขอจอง (Pending Requests)</h2>
+            <p style="font-size:0.85rem; color:#888;">*คลิกที่แถวเพื่อดูรายละเอียดทั้งหมด</p>
+            <table class="tool-table">
+                <thead><tr><th>ID</th><th>ผู้ขอ</th><th>เครื่องมือ</th><th>วันที่จอง</th><th>เวลาทำรายการ</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+                <tbody id="bookingTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="history" class="section">
+            <h2>ประวัติการอนุมัติ (Booking History)</h2>
+            <table class="tool-table">
+                <thead><tr><th>ID</th><th>ผู้ขอ</th><th>เครื่องมือ</th><th>วันที่จอง</th><th>สถานะ</th></tr></thead>
+                <tbody id="historyTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="instruments" class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2>จัดการเครื่องมือ (Instruments)</h2>
+                <button class="btn-add" onclick="openAddModal()">
+                    <i class="fa-solid fa-plus"></i> เพิ่มเครื่องมือใหม่
+                </button>
+            </div>
+            <table class="tool-table">
+                <thead><tr><th>รูป</th><th>ชื่อ / รายละเอียด</th><th>รุ่น</th><th>ผู้ดูแล (Owner)</th><th>จัดการ</th></tr></thead>
+                <tbody id="toolTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="reports" class="section">
+            <h2>รายการแจ้งปัญหา (Reported Issues)</h2>
+            <table class="tool-table">
+                <thead><tr><th>วันที่แจ้ง</th><th>รายละเอียดปัญหา</th><th>ผู้แจ้ง</th><th>จัดการ</th></tr></thead>
+                <tbody id="reportTableBody"></tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal-card">
+            <span class="close-icon" onclick="document.getElementById('viewModal').style.display='none'">&times;</span>
+            <h3 style="color:var(--primary); border-bottom:1px solid #eee; padding-bottom:10px;">รายละเอียดคำขอจอง</h3>
+            
+            <div class="form-grid-2">
+                <div>
+                    <div class="dt-label">ชื่อผู้จอง</div>
+                    <div class="dt-val" id="v_user">-</div>
+                </div>
+                <div>
+                    <div class="dt-label">รหัสนักศึกษา</div>
+                    <div class="dt-val" id="v_std_id">-</div>
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div>
+                    <div class="dt-label">คณะ / สาขา</div>
+                    <div class="dt-val" id="v_fac_dept">-</div>
+                </div>
+                <div>
+                    <div class="dt-label">เบอร์โทรศัพท์</div>
+                    <div class="dt-val" id="v_phone">-</div>
+                </div>
+            </div>
+            
+            <div class="section-title">ข้อมูลการจอง</div>
+            <div class="form-grid-2">
+                <div>
+                    <div class="dt-label">เครื่องมือ</div>
+                    <div class="dt-val" id="v_tool" style="color:var(--primary); font-weight:bold;">-</div>
+                </div>
+                <div>
+                    <div class="dt-label">วันที่ / เวลา</div>
+                    <div class="dt-val" id="v_datetime">-</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="dt-label">เวลาที่ทำรายการ (Timestamp)</div>
+                <div class="dt-val" id="v_timestamp" style="font-size:0.9rem; color:#666;">-</div>
+            </div>
+
+            <div>
+                <div class="dt-label">วัตถุประสงค์ (Usage)</div>
+                <div class="dt-val" id="v_usage">-</div>
+            </div>
+
+            <div id="v_job_row" style="display:none;">
+                <div class="dt-label" style="color:var(--primary);">Job ID (Reference)</div>
+                <div class="dt-val" id="v_job" style="font-weight:bold;">-</div>
+            </div>
+
+            <div class="form-grid-2">
+                <div>
+                    <div class="dt-label">อาจารย์ที่ปรึกษา</div>
+                    <div class="dt-val" id="v_advisor">-</div>
+                </div>
+                <div>
+                    <div class="dt-label">สถานะปัจจุบัน</div>
+                    <div class="dt-val" id="v_status">-</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="dt-label">รายละเอียดเพิ่มเติม / สารเคมี</div>
+                <div class="dt-full" id="v_details">-</div>
+            </div>
+
+            <div style="margin-top:20px; display:flex; gap:10px; justify-content:flex-end;" id="v_actions">
+                <button class="btn-reject" onclick="processBooking('rejected')">ไม่อนุมัติ</button>
+                <button class="btn-approve" onclick="processBooking('approved')">อนุมัติการจอง</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-card">
+            <span class="close-icon" onclick="document.getElementById('addModal').style.display='none'">&times;</span>
+            <h3 id="modalTitle">เพิ่มเครื่องมือใหม่</h3>
+            <form onsubmit="event.preventDefault(); saveTool();">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">ชื่อเครื่องมือ <span style="color:red">*</span></label>
+                        <input type="text" id="t_name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">รุ่น (Model) <span style="color:red">*</span></label>
+                        <input type="text" id="t_model" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">รายละเอียดเครื่องมือ</label>
+                    <textarea id="t_desc" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">คณะ</label>
+                        <select id="t_faculty" class="form-select" onchange="updateDept(this.value)"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ศูนย์/สาขา</label>
+                        <select id="t_dept" class="form-select"></select>
+                    </div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">สถานที่ตั้ง</label>
+                        <input type="text" id="t_location" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">รูปแบบบริการ</label>
+                        <select id="t_service" class="form-select">
+                            <option value="both">ทั้งภายในและภายนอก</option>
+                            <option value="internal">เฉพาะภายใน</option>
+                            <option value="external">เฉพาะภายนอก</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">สถานะเครื่องมือ</label>
+                    <select id="t_status" class="form-select">
+                        <option value="ready">พร้อมใช้งาน (Ready)</option>
+                        <option value="maintenance">อยู่ระหว่างซ่อมบำรุง (Maintenance)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">สิทธิ์การจอง (Access Policy)</label>
+                    <select id="t_access_policy" class="form-select" onchange="toggleCustomAccess(this.value)">
+                        <option value="public">🌐 สาธารณะ (Public / University Wide)</option>
+                        <option value="faculty">🏢 ภายในคณะ (Faculty Wide)</option>
+                        <option value="private">🔒 เฉพาะภาควิชา (Private / Department Only)</option>
+                        <option value="custom">✨ กำหนดเอง (Custom / Whitelist)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="t_custom_access_div" style="display:none;">
+                    <label class="form-label">ระบุภาควิชาที่อนุญาต (คั่นด้วยจุลภาค)</label>
+                    <input type="text" id="t_custom_whitelist" class="form-control" placeholder="เช่น วิศวกรรมคอมพิวเตอร์, เคมี">
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">ชื่อผู้ดูแล</label><input type="text" id="t_owner" class="form-control" required></div>
+                    <div class="form-group"><label class="form-label">เบอร์โทร</label><input type="text" id="t_phone" class="form-control"></div>
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group"><label class="form-label">ราคาเครื่องมือ (บาท)</label><input type="number" id="t_price" class="form-control" placeholder="0.00"></div>
+                    <div class="form-group"><label class="form-label">ค่าบำรุงรักษา/ปี (บาท)</label><input type="number" id="t_maintenance" class="form-control" placeholder="0.00"></div>
+                </div>
+                <div class="form-group"><label class="form-label">Line ID</label><input type="text" id="t_line" class="form-control"></div>
+                <div class="form-group"><label class="form-label">แชร์สิทธิ์</label><input type="text" id="t_tags" class="form-control"></div>
+                <div class="form-group"><label class="form-label">รูปภาพ</label><input type="file" id="t_file" class="form-control" onchange="previewImage()"><img id="imgPreview" style="width:100px; display:none; margin-top:5px;"></div>
+                <div style="text-align:right;"><button type="submit" class="btn-add">บันทึกข้อมูล</button></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let orgStructure = JSON.parse(localStorage.getItem('kclab_org')) || [];
+        let tools = JSON.parse(localStorage.getItem('kclab_tools')) || [];
+        let bookings = JSON.parse(localStorage.getItem('kclab_bookings')) || [];
+        let currentBookingIndex = -1;
+        let editingToolIndex = -1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTools();
+            loadBookings();
+            loadHistory();
+            renderNotifications();
+        });
+
+        function showSection(id, el) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            el.classList.add('active');
+            if(id === 'bookings') loadBookings();
+            if(id === 'history') loadHistory();
+            if(id === 'reports') loadReports();
+            document.getElementById('adminSearch').value = '';
+        }
+
+        // --- รายการรออนุมัติ (Pending Booking List) ---
+        function loadBookings() {
+            const tbody = document.getElementById('bookingTableBody');
+            let pending = 0;
+            let html = '';
+            bookings.forEach((bk, i) => {
+                if(bk.status === 'pending') {
+                    pending++;
+                    html += `
+                    <tr class="booking-row" onclick="viewBooking(${i})">
+                        <td>${bk.id}</td>
+                        <td>${bk.user}</td>
+                        <td>${bk.toolName}</td>
+                        <td>${bk.date}</td>
+                        <td style="font-size:0.85rem; color:#666;">${bk.timestamp ? new Date(bk.timestamp).toLocaleString('th-TH') : '-'}</td>
+                        <td><span class="status-tag st-pending">รออนุมัติ</span></td>
+                        <td>
+                            <button class="btn-approve" onclick="event.stopPropagation(); setStatus(${i},'approved')">✓</button> 
+                            <button class="btn-reject" onclick="event.stopPropagation(); setStatus(${i},'rejected')">X</button>
+                        </td>
+                    </tr>`;
+                }
+            });
+            tbody.innerHTML = html;
+            document.getElementById('pendingCount').innerText = pending;
+            document.getElementById('pendingCount').style.display = pending > 0 ? 'flex' : 'none';
+        }
+
+        // --- ประวัติการอนุมัติ (History) ---
+        function loadHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            let html = '';
+            bookings.forEach((bk, i) => {
+                if(bk.status !== 'pending') {
+                    let badge = bk.status==='approved' ? '<span class="status-tag st-approved">อนุมัติแล้ว</span>' : '<span class="status-tag st-rejected">ปฏิเสธ</span>';
+                    html += `
+                    <tr class="booking-row" onclick="viewBooking(${i})">
+                        <td>${bk.id}</td>
+                        <td>${bk.user}</td>
+                        <td>${bk.toolName}</td>
+                        <td>${bk.date}</td>
+                        <td>${badge}</td>
+                    </tr>`;
+                }
+            });
+            tbody.innerHTML = html;
+        }
+
+        // --- หน้าต่างดูรายละเอียด (View Detail Modal) ---
+        function viewBooking(index) {
+            currentBookingIndex = index;
+            const bk = bookings[index];
+            
+            document.getElementById('v_user').innerText = bk.user;
+            document.getElementById('v_std_id').innerText = bk.std_id || '-';
+            document.getElementById('v_fac_dept').innerText = `${bk.faculty || '-'} / ${bk.dept || '-'}`;
+            document.getElementById('v_phone').innerText = bk.phone || '-';
+            document.getElementById('v_tool').innerText = bk.toolName;
+            document.getElementById('v_datetime').innerText = `${bk.date} (${bk.time || '-'})`;
+            document.getElementById('v_timestamp').innerText = bk.timestamp ? new Date(bk.timestamp).toLocaleString('th-TH') : '-';
+            document.getElementById('v_usage').innerText = bk.usage || '-';
+            document.getElementById('v_advisor').innerText = bk.advisor || '-';
+            document.getElementById('v_details').innerText = bk.details || '-';
+            
+            // Job ID
+            const jobRow = document.getElementById('v_job_row');
+            if(bk.jobId) {
+                jobRow.style.display = 'block';
+                document.getElementById('v_job').innerText = bk.jobId;
+            } else {
+                jobRow.style.display = 'none';
+            }
+
+            // Status & Actions
+            let stText = 'รออนุมัติ';
+            let stColor = '#f39c12';
+            if(bk.status === 'approved') { stText = 'อนุมัติแล้ว'; stColor = '#2ecc71'; }
+            if(bk.status === 'rejected') { stText = 'ปฏิเสธ'; stColor = '#e74c3c'; }
+            
+            document.getElementById('v_status').innerText = stText;
+            document.getElementById('v_status').style.color = stColor;
+            document.getElementById('v_status').style.fontWeight = 'bold';
+
+            // Hide action buttons if not pending
+            const actionDiv = document.getElementById('v_actions');
+            if(bk.status === 'pending') {
+                actionDiv.style.display = 'flex';
+            } else {
+                actionDiv.style.display = 'none';
+            }
+
+            document.getElementById('viewModal').style.display = 'flex';
+        }
+
+        function processBooking(status) {
+            if(currentBookingIndex > -1) {
+                setStatus(currentBookingIndex, status);
+                document.getElementById('viewModal').style.display = 'none';
+            }
+        }
+
+        function setStatus(i, s) {
+            bookings[i].status = s;
+            // แจ้งเตือนกลับหานักศึกษา
+            const bk = bookings[i];
+            const msg = s === 'approved' ? `การจอง ${bk.toolName} ของคุณได้รับการอนุมัติแล้ว` : `การจอง ${bk.toolName} ของคุณไม่ผ่านการอนุมัติ`;
+            addGlobalNotification('ผลการจองเครื่องมือ', msg, 'student', bk.user);
+            
+            localStorage.setItem('kclab_bookings', JSON.stringify(bookings));
+            loadBookings();
+            loadHistory();
+        }
+
+        function filterTable(query) {
+            query = query.toLowerCase();
+            const activeSection = document.querySelector('.section.active');
+            if (!activeSection) return;
+            const rows = activeSection.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+        // --- จัดการเครื่องมือ (Tool Management) ---
+        function loadTools() {
+            const tbody = document.getElementById('toolTableBody'); tbody.innerHTML = '';
+            tools.forEach((t, i) => {
+                let svc = t.serviceType === 'internal' ? 'ภายใน' : (t.serviceType === 'external' ? 'ภายนอก' : 'ทั้งหมด');
+                let stBadge = t.status === 'maintenance' ? '<span class="status-tag st-rejected">ซ่อมบำรุง</span>' : '<span class="status-tag st-approved">พร้อม</span>';
+                tbody.innerHTML += `
+                    <tr>
+                        <td><img src="${t.img}" class="tool-thumb"></td>
+                        <td><strong>${t.name}</strong> ${stBadge} <span class="service-badge">${svc}</span><div style="font-size:0.8rem; color:#888;">${t.desc||'-'}</div><div style="font-size:0.8rem; color:var(--primary);">${t.faculty}/${t.dept}</div></td>
+                        <td>${t.model}</td>
+                        <td><div>${t.owner}</div><div style="font-size:0.8rem;">Tel: ${t.phone}</div><div style="font-size:0.8rem;color:green;">Line: ${t.line||'-'}</div></td>
+                        <td>
+                            <button class="btn-approve" onclick="editTool(${i})" style="margin-right:5px;"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn-reject" onclick="deleteTool(${i})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+            });
+        }
+        function openAddModal() {
+            editingToolIndex = -1;
+            document.getElementById('modalTitle').innerText = "เพิ่มเครื่องมือใหม่";
+            document.querySelector('form').reset();
+            document.getElementById('imgPreview').style.display = 'none';
+            document.getElementById('t_status').value = 'ready';
+            document.getElementById('t_access_policy').value = 'public';
+            toggleCustomAccess('public');
+            
+            const facSel = document.getElementById('t_faculty'); facSel.innerHTML = '';
+            orgStructure.forEach(o => { facSel.innerHTML += `<option value="${o.name}">${o.name}</option>`; });
+            updateDept(orgStructure[0]?.name);
+            document.getElementById('addModal').style.display = 'flex';
+        }
+        
+        function editTool(i) {
+            editingToolIndex = i;
+            const t = tools[i];
+            document.getElementById('modalTitle').innerText = "แก้ไขข้อมูลเครื่องมือ";
+            
+            const facSel = document.getElementById('t_faculty'); facSel.innerHTML = '';
+            orgStructure.forEach(o => { facSel.innerHTML += `<option value="${o.name}">${o.name}</option>`; });
+            
+            document.getElementById('t_name').value = t.name;
+            document.getElementById('t_model').value = t.model;
+            document.getElementById('t_desc').value = t.desc || '';
+            document.getElementById('t_faculty').value = t.faculty;
+            updateDept(t.faculty);
+            document.getElementById('t_dept').value = t.dept;
+            document.getElementById('t_location').value = t.location || '';
+            document.getElementById('t_service').value = t.serviceType || 'both';
+            document.getElementById('t_status').value = t.status || 'ready';
+            document.getElementById('t_access_policy').value = t.accessPolicy || 'public';
+            document.getElementById('t_custom_whitelist').value = t.customWhitelist || '';
+            toggleCustomAccess(t.accessPolicy || 'public');
+            document.getElementById('t_owner').value = t.owner;
+            document.getElementById('t_phone').value = t.phone || '';
+            document.getElementById('t_price').value = t.equipmentPrice || '';
+            document.getElementById('t_maintenance').value = t.maintenanceCostPerYear || '';
+            document.getElementById('t_line').value = t.line || '';
+            document.getElementById('t_tags').value = t.tags || '';
+            
+            if(t.img) {
+                document.getElementById('imgPreview').src = t.img;
+                document.getElementById('imgPreview').style.display = 'block';
+            } else {
+                document.getElementById('imgPreview').style.display = 'none';
+            }
+            
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
+        function updateDept(facName) {
+            const deptSel = document.getElementById('t_dept'); deptSel.innerHTML = '';
+            const fac = orgStructure.find(o => o.name === facName);
+            if (fac) fac.depts.forEach(d => deptSel.innerHTML += `<option value="${d}">${d}</option>`);
+        }
+        function previewImage() {
+            const file = document.getElementById('t_file').files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => { document.getElementById('imgPreview').src = e.target.result; document.getElementById('imgPreview').style.display='block'; };
+            if(file) reader.readAsDataURL(file);
+        }
+        function saveTool() {
+            let finalImg = 'https://placehold.co/100';
+            if (document.getElementById('t_file').files.length > 0) {
+                finalImg = document.getElementById('imgPreview').src;
+            } else if (editingToolIndex > -1) {
+                finalImg = tools[editingToolIndex].img;
+            }
+
+            const toolData = {
+                id: editingToolIndex > -1 ? tools[editingToolIndex].id : Date.now(),
+                name: document.getElementById('t_name').value,
+                model: document.getElementById('t_model').value,
+                desc: document.getElementById('t_desc').value,
+                faculty: document.getElementById('t_faculty').value,
+                dept: document.getElementById('t_dept').value,
+                // also set alternate keys for compatibility with Service.html matching
+                department: document.getElementById('t_dept').value,
+                center: document.getElementById('t_dept').value,
+                lab: document.getElementById('t_dept').value,
+                location: document.getElementById('t_location').value,
+                serviceType: document.getElementById('t_service').value,
+                status: document.getElementById('t_status').value,
+                accessPolicy: document.getElementById('t_access_policy').value,
+                customWhitelist: document.getElementById('t_custom_whitelist').value,
+                owner: document.getElementById('t_owner').value,
+                phone: document.getElementById('t_phone').value,
+                equipmentPrice: document.getElementById('t_price').value,
+                maintenanceCostPerYear: document.getElementById('t_maintenance').value,
+                line: document.getElementById('t_line').value,
+                tags: document.getElementById('t_tags').value,
+                img: finalImg
+            };
+            
+            if(editingToolIndex > -1) {
+                tools[editingToolIndex] = toolData;
+            } else {
+                tools.push(toolData);
+            }
+            
+            localStorage.setItem('kclab_tools', JSON.stringify(tools));
+            document.getElementById('addModal').style.display='none';
+            loadTools();
+        }
+        function toggleCustomAccess(val) {
+            document.getElementById('t_custom_access_div').style.display = (val === 'custom') ? 'block' : 'none';
+        }
+        function deleteTool(i) { if(confirm('ลบ?')) { tools.splice(i,1); localStorage.setItem('kclab_tools', JSON.stringify(tools)); loadTools(); } }
+
+        // --- Notification System ---
+        function loadReports() {
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '';
+            
+            // Load from kclab_reports
+            const reports = JSON.parse(localStorage.getItem('kclab_reports') || '[]');
+            const pending = reports.filter(r => r.status === 'pending').reverse();
+            
+            if(pending.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:#aaa;">ไม่มีรายการแจ้งปัญหา</td></tr>';
+                return;
+            }
+
+            pending.forEach(r => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${new Date(r.date).toLocaleString('th-TH')}</td>
+                        <td>
+                            <div style="font-weight:bold; color:var(--primary);">${r.toolName}</div>
+                            <div style="font-weight:500;">${r.issueType}</div>
+                            <div style="font-size:0.9rem; color:#555;">${r.description}</div>
+                            ${r.contact ? `<div style="font-size:0.8rem; color:#888;"><i class="fa-solid fa-phone"></i> ${r.contact}</div>` : ''}
+                        </td>
+                        <td>${r.reporter}</td>
+                        <td><button class="btn-approve" onclick="resolveReport(${r.id})">รับทราบ / แก้ไขแล้ว</button></td>
+                    </tr>`;
+            });
+        }
+
+        function resolveReport(id) {
+            if(!confirm('ยืนยันว่ารับทราบหรือแก้ไขปัญหาแล้ว? (รายการจะถูกย้ายไปสถานะแก้ไขแล้ว)')) return;
+            let reports = JSON.parse(localStorage.getItem('kclab_reports') || '[]');
+            const idx = reports.findIndex(r => r.id === id);
+            if(idx !== -1) {
+                reports[idx].status = 'resolved';
+                localStorage.setItem('kclab_reports', JSON.stringify(reports));
+                loadReports();
+            }
+        }
+
+        function toggleNotif() {
+            const d = document.getElementById('notifDropdown');
+            d.style.display = d.style.display === 'block' ? 'none' : 'block';
+            if(d.style.display === 'block') markAllRead();
+        }
+
+        function addGlobalNotification(title, message, role, recipient = null) {
+            const ns = JSON.parse(localStorage.getItem('kclab_notifications') || '[]');
+            ns.unshift({ id: Date.now(), title, message, role, recipient, read: false, createdAt: new Date().toISOString() });
+            localStorage.setItem('kclab_notifications', JSON.stringify(ns));
+        }
+
+        function renderNotifications() {
+            const ns = JSON.parse(localStorage.getItem('kclab_notifications') || '[]');
+            const myNs = ns.filter(n => n.role === 'scientist' || n.role === 'admin'); // Scientist sees admin notifs too
+            
+            const badge = document.getElementById('notifBadge');
+            const unread = myNs.filter(n => !n.read).length;
+            if(unread > 0) { badge.style.display = 'block'; badge.innerText = unread; } else { badge.style.display = 'none'; }
+
+            const dd = document.getElementById('notifDropdown');
+            if(myNs.length === 0) {
+                dd.innerHTML = '<div style="padding:10px; text-align:center; color:#aaa;">ไม่มีการแจ้งเตือน</div>';
+            } else {
+                let html = '<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 10px; border-bottom:1px solid #eee; margin-bottom:5px;"><span style="font-weight:bold; font-size:0.9rem;">การแจ้งเตือน</span><span style="font-size:0.75rem; color:#e74c3c; cursor:pointer;" onclick="clearAllNotifications()">ลบทั้งหมด</span></div>';
+                html += myNs.slice(0, 10).map(n => `
+                    <div style="padding:10px; border-bottom:1px solid #eee; ${n.read?'opacity:0.6':''}">
+                        <div style="font-weight:bold; font-size:0.9rem;">${n.title}</div>
+                        <div style="font-size:0.85rem; color:#555;">${n.message}</div>
+                        <div style="font-size:0.75rem; color:#aaa; margin-top:3px;">${new Date(n.createdAt).toLocaleTimeString('th-TH')}</div>
+                    </div>`).join('');
+                dd.innerHTML = html;
+            }
+        }
+        function clearAllNotifications() {
+            let ns = JSON.parse(localStorage.getItem('kclab_notifications') || '[]');
+            ns = ns.filter(n => !(n.role === 'scientist' || n.role === 'admin'));
+            localStorage.setItem('kclab_notifications', JSON.stringify(ns));
+            renderNotifications();
+        }
+        function markAllRead() {
+            const ns = JSON.parse(localStorage.getItem('kclab_notifications') || '[]');
+            ns.forEach(n => { if(n.role === 'scientist' || n.role === 'admin') n.read = true; });
+            localStorage.setItem('kclab_notifications', JSON.stringify(ns));
+            renderNotifications();
+        }
+    </script>
+</body>
+</html>

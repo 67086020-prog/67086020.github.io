@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KCLAB Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #E35205;
+            --primary-dark: #c94602;
+            --text: #1f2937;
+            --muted: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --radius: 14px;
+            --shadow-sm: 0 4px 12px rgba(16,24,40,0.06);
+            --shadow-md: 0 10px 30px rgba(16,24,40,0.08);
+        }
+
+        html,body { height:100%; }
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fff5f0 0%, #fcece6 100%);
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .page-shell { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; width:100%; padding:24px; box-sizing:border-box; background-image: radial-gradient(#E35205 0.5px, transparent 0.5px), radial-gradient(#E35205 0.5px, #fff5f0 0.5px); background-size: 20px 20px; background-position: 0 0, 10px 10px; background-color: #fff5f0; }
+        .auth-card { width:100%; max-width:420px; background:rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius:24px; padding:40px 30px; box-shadow:0 20px 40px rgba(227, 82, 5, 0.1); border:1px solid rgba(255,255,255,0.8); position: relative; overflow: hidden; }
+        .auth-card::before { content:''; position:absolute; top:0; left:0; width:100%; height:6px; background: linear-gradient(90deg, var(--primary), #ff8a50); }
+        .auth-header { font-size:1.5rem; font-weight:700; margin-bottom:8px; color:var(--text); }
+        .auth-sub { color:var(--muted); margin-bottom:18px; font-size:1rem; }
+        .form-group { margin-bottom:14px; }
+        .form-label { display:block; font-size:0.85rem; margin-bottom:6px; color:var(--muted); }
+        .form-control { width:100%; padding:12px 14px; border:1px solid #e6edf3; border-radius:10px; box-sizing:border-box; font-family:inherit; font-size:0.95rem; background:#fff; transition:box-shadow .18s, border-color .12s; }
+        .form-control:focus { outline:none; border-color:var(--primary); box-shadow:0 6px 18px rgba(227,82,5,0.08); }
+
+        .role-selector { display:flex; gap:8px; margin-bottom:12px; justify-content:flex-start; }
+        .role-btn { padding:6px 10px; border-radius:999px; border:1px solid #eef2f6; background:transparent; color:var(--muted); cursor:pointer; font-weight:600; font-size:0.9rem; }
+        .role-btn.active { background:var(--primary); color:#fff; border-color:transparent; }
+
+        .btn-primary { width:100%; padding:14px; border-radius:12px; background:linear-gradient(90deg,var(--primary),var(--primary-dark)); color:white; border:none; font-weight:600; font-size:1rem; cursor:pointer; box-shadow:0 10px 20px rgba(227,82,5,0.2); transition:all .2s; margin-top: 10px; }
+        .btn-primary:hover { transform:translateY(-2px); }
+
+        .switch-link { text-align:center; margin-top:20px; font-size:0.9rem; color:var(--muted); }
+        .switch-link a { color:var(--primary); font-weight:600; text-decoration: none; transition: 0.2s; }
+        .switch-link a:hover { text-decoration: underline; }
+
+        @media (max-width: 600px) {
+            .page-shell { padding:12px; }
+            .auth-card { padding:16px; }
+            .role-selector { flex-wrap: wrap; }
+            .role-btn { flex: 1 1 auto; text-align: center; margin-bottom: 5px; }
+            .auth-card { padding: 25px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <div style="text-align:center; margin-bottom:25px;">
+            <div style="width:80px; height:80px; background:white; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 15px; box-shadow:0 10px 30px rgba(227,82,5,0.15);">
+                <i class="fa-solid fa-microscope" style="font-size:2.5rem; color:var(--primary);"></i>
+            </div>
+            <div style="font-size:1.8rem; font-weight:800; color:var(--primary); letter-spacing:1px; text-shadow: 2px 2px 0px rgba(255,255,255,1);">KMITL <span style="color:#2b3674;">KCLAB</span></div>
+        </div>
+        <div id="loginSection" class="auth-card">
+            <div class="role-selector" id="roleSelector">
+                <small>เลือกบทบาท:</small>
+                <span class="role-btn active" onclick="setRole('student', this)">นักศึกษา</span>
+                <span class="role-btn" onclick="setRole('scientist', this)">นักวิทย์</span>
+                <span class="role-btn" onclick="setRole('admin', this)">Admin</span>
+            </div>
+            <div class="auth-header" id="authTitle">เข้าสู่ระบบ 👋</div>
+            <p class="auth-sub" id="authSub">ระบบจองเครื่องมือวิทยาศาสตร์ KCLAB</p>
+            
+            <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+                <div class="form-group">
+                    <label class="form-label">ชื่อผู้ใช้งาน</label>
+                    <input type="text" class="form-control" id="login_username" placeholder="กรุณาระบุชื่อผู้ใช้งาน" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">รหัสผ่าน</label>
+                    <input type="password" class="form-control" id="login_password" placeholder="••••••••" required>
+                </div>
+                <button class="btn-primary">เข้าสู่ระบบ</button>
+                <div class="switch-link" style="margin-top:20px; font-size:0.85rem; color:var(--muted);">*เข้าสู่ระบบด้วยบัญชี KMITL (ข้อมูลจากสำนักคอมพิวเตอร์)</div>
+                <div class="switch-link" style="margin-top:10px; font-size:0.8rem;">ทดสอบ: รหัสผ่านใดก็ได้ (ทั้งหมด)</div>
+            </form>
+        </div>
+
+        <div id="toast-container" style="position:fixed; top:18px; right:18px; z-index:9999; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+
+    <script>
+        let currentRole = 'student';
+
+        function setRole(role, el) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function showToast(msg, type='info'){
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.style.background = '#fff'; 
+            t.style.padding = '10px 14px'; 
+            t.style.borderRadius = '10px'; 
+            t.style.boxShadow = '0 6px 18px rgba(16,24,40,0.06)'; 
+            t.style.border = '1px solid rgba(15,23,42,0.04)';
+            t.style.minWidth = '200px'; 
+            t.style.fontWeight = '600'; 
+            t.style.color = '#0f172a';
+            t.innerText = msg;
+            c.appendChild(t);
+            setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('login_username').value.trim();
+            const password = document.getElementById('login_password').value;
+
+            if (!username) {
+                showToast('กรุณาระบุชื่อผู้ใช้งาน', 'error');
+                return;
+            }
+
+            if (!password) {
+                showToast('กรุณาระบุรหัสผ่าน', 'error');
+                return;
+            }
+
+            // [DEV NOTE] This is a MOCK Login. In production, send credentials to Backend API (POST /api/login).
+            // Receive JWT Token and store in HttpOnly Cookie or Secure Storage.
+            // --- บันทึกสิทธิ์และเปลี่ยนหน้า (Save Role & Redirect) ---
+            localStorage.setItem('kclab_user_role', currentRole);
+            localStorage.setItem('kclab_user_name', username);
+
+            showToast('เข้าสู่ระบบสำเร็จ!', 'success');
+            
+            setTimeout(() => {
+                if (currentRole === 'student') {
+                    window.location.href = 'dashboard.html';
+                } else if (currentRole === 'scientist') {
+                    window.location.href = 'scientist_admin.html';
+                } else {
+                    window.location.href = 'super_admin.html';
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
